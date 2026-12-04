@@ -81,7 +81,43 @@ from benchmarks.coding_compaction_env import (
 
 RESULTS_PATH = WORK_ROOT / "results_conference.json"
 CKPT_DIR = WORK_ROOT / "checkpoints"
-GEN_PRESERVE_PATH = WORK_ROOT / "general_preserve.jsonl"
+GEN_PRESERVE_PATH = Path(os.environ.get("GENERAL_PRESERVE_JSONL", str(WORK_ROOT / "general_preserve.jsonl")))
+
+
+def ensure_general_preserve_jsonl(path: Path) -> Path:
+    """Build `general_preserve.jsonl` from HuggingFace `Salesforce/wikitext` + `openai/gsm8k` if missing."""
+    if path.exists():
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    from datasets import load_dataset
+
+    rows: List[Dict[str, Any]] = []
+    wt = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
+    for r in wt:
+        t = str(r["text"]).strip()
+        if len(t) >= 120 and not t.startswith("="):
+            rows.append({"source": "wiki", "text": t})
+            if len(rows) >= 500:
+                break
+    gsm = load_dataset("openai/gsm8k", "main", split="train")
+    n_gsm = 0
+    for r in gsm:
+        rows.append(
+            {
+                "source": "gsm8k",
+                "messages": [
+                    {"role": "system", "content": "Solve the math problem step by step."},
+                    {"role": "user", "content": str(r["question"]).strip()},
+                ],
+                "reference": str(r["answer"]).strip(),
+            }
+        )
+        n_gsm += 1
+        if n_gsm >= 400:
+            break
+    path.write_text("\n".join(json.dumps(x) for x in rows) + "\n")
+    print(f"  [DataBuilder] Generated self-contained {path} ({len(rows)} rows from HF wikitext + gsm8k)", flush=True)
+    return path
 
 SEEDS = [101, 202, 303]
 CODING_SUMMARY_KEYS = (
@@ -1147,7 +1183,18 @@ def main() -> None:
         help="Comma-separated stages: pillar1,pillar2,pillar3_babilong,pillar3_ruler",
     )
     parser.add_argument("--n-eval-128k", type=int, default=50)
+    parser.add_argument(
+        "--general-preserve",
+        type=str,
+        default=None,
+        help="Path to general_preserve.jsonl (auto-built from HF wikitext + gsm8k if omitted/missing).",
+    )
     args = parser.parse_args()
+
+    global GEN_PRESERVE_PATH
+    if args.general_preserve:
+        GEN_PRESERVE_PATH = Path(args.general_preserve)
+    ensure_general_preserve_jsonl(GEN_PRESERVE_PATH)
 
     stages = [s.strip() for s in args.stages.split(",") if s.strip()]
     results = load_results()

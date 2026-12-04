@@ -1220,14 +1220,19 @@ def eval_teacher_forced_nll_torch(
     model_or_engine: Any,
     seqs: List[List[int]],
     sym_state: Any = None,
+    causal: bool = True,
 ) -> Tuple[float, int]:
-    """Compute exact token-averaged NLL on held-out prose sequences."""
+    """Compute exact token-averaged strictly prefix-causal NLL on held-out prose sequences."""
     total_nll = 0.0
     total_tok = 0
     for s in seqs:
         if len(s) < 2:
             continue
-        if hasattr(model_or_engine, "query_chunk_logits"):
+        if causal and hasattr(model_or_engine, "query_chunk_logits_causal"):
+            dev = model_or_engine.device
+            ids = torch.tensor([s], dtype=torch.long, device=dev)
+            logits = model_or_engine.query_chunk_logits_causal(ids[:, :-1], sym_state=sym_state).float()
+        elif hasattr(model_or_engine, "query_chunk_logits"):
             dev = model_or_engine.device
             ids = torch.tensor([s], dtype=torch.long, device=dev)
             logits = model_or_engine.query_chunk_logits(ids[:, :-1], sym_state=sym_state).float()

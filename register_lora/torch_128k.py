@@ -784,6 +784,98 @@ class AssocDeltaMemoryTorch(nn.Module):
 
         return (k, alpha) if return_attn else (k, None)
 
+    def pool_entity_keys_from_alpha_causal(
+        self,
+        x_l0_scaled: torch.Tensor,
+        alpha_causal: torch.Tensor,
+    ) -> torch.Tensor:
+        """Strictly prefix-causal entity key pooling for every position t in 0..T-1.
+
+        At every position t, key q_{h,t} depends exclusively on tokens <= t (including
+        prefix-masked softmax normalization and multi-lag products with tau + delta <= t).
+        """
+        B, T, _ = x_l0_scaled.shape
+        dev = x_l0_scaled.device
+        causal_f = torch.tril(torch.ones((T, T), dtype=torch.float32, device=dev))[None, None, :, :]
+        alpha_c = alpha_causal * causal_f
+        e_uni = torch.einsum("bhts,bsd->bhtd", alpha_c, x_l0_scaled)
+
+        if self.enable_span_binding and self.span_scale > 0.0:
+            a_max = torch.max(alpha_c, dim=-1, keepdim=True).values
+            w_gate = (alpha_c / (a_max + 1e-6)) * causal_f
+            w_flat = torch.tanh(3.0 * w_gate) * causal_f
+            w_norm = w_flat / torch.clamp(torch.sum(w_flat, dim=-1, keepdim=True), min=1e-6)
+            w_mix = 0.25 * alpha_c + 0.75 * w_norm
+            e_flat_uni = torch.einsum("bhts,bsd->bhtd", w_mix, x_l0_scaled)
+
+            e_bind = torch.zeros_like(e_uni)
+            if T > 1:
+                b1 = (x_l0_scaled[:, :-1, :] * torch.roll(x_l0_scaled[:, 1:, :], shifts=37, dims=-1)) * self._sqrt_d_model
+                m1 = w_mix[:, :, :, :-1] * w_flat[:, :, :, 1:]
+                e_bind = e_bind + 0.90 * torch.einsum("bhts,bsd->bhtd", m1, b1)
+            if T > 2:
+                b2 = (x_l0_scaled[:, :-2, :] * torch.roll(x_l0_scaled[:, 2:, :], shifts=113, dims=-1)) * self._sqrt_d_model
+                m2 = w_mix[:, :, :, :-2] * w_flat[:, :, :, 2:]
+                e_bind = e_bind + 0.70 * torch.einsum("bhts,bsd->bhtd", m2, b2)
+            if T > 3:
+                b3 = (x_l0_scaled[:, :-3, :] * torch.roll(x_l0_scaled[:, 3:, :], shifts=251, dims=-1)) * self._sqrt_d_model
+                m3 = w_mix[:, :, :, :-3] * w_flat[:, :, :, 3:]
+                e_bind = e_bind + 0.55 * torch.einsum("bhts,bsd->bhtd", m3, b3)
+
+            use_span_eff = self._use_span[:, :, None, :] * float(self.span_scale)
+            bind_w_eff = self._bind_w[:, :, None, :]
+            e_comb = (1.0 - use_span_eff) * e_uni + use_span_eff * (e_flat_uni + bind_w_eff * e_bind)
+        else:
+            e_comb = e_uni
+
+        e_unit = e_comb / torch.clamp(
+            torch.sqrt(torch.sum(e_comb * e_comb, dim=-1, keepdim=True) + 1e-8), min=1e-6
+        )
+
+        z_lin_orth = torch.einsum("bhtd,hkd->bhtk", e_unit, self._p_orth_lin)
+        z_lin_orth = z_lin_orth * math.sqrt(float(self.d_model) / float(self.d_k_lin))
+        z_delta = self.k_delta_up(self.k_delta_down(e_unit) * self.k_delta_head[None, :, None, :])
+        k_lin = z_lin_orth + z_delta
+        k_lin = k_lin / torch.clamp(torch.sqrt(torch.sum(k_lin * k_lin, dim=-1, keepdim=True) + 1e-8), min=1e-6)
+
+        gamma = torch.clamp(torch.exp(self.log_gamma), 0.5, 8.0)[None, :, None, None] * float(self.rff_gamma_scale)
+        z_rff = torch.einsum("bhtd,hkd->bhtk", e_unit, self._p_orth_rff) * (self._sqrt_d_model * gamma)
+        k_rff = torch.cat([torch.cos(z_rff), torch.sin(z_rff)], dim=-1)
+        k_rff = k_rff / torch.clamp(torch.sqrt(torch.sum(k_rff * k_rff, dim=-1, keepdim=True) + 1e-8), min=1e-6)
+
+        w_rff = torch.sigmoid(self.rff_logit)[None, :, None, None] * float(self.rff_weight_scale)
+        w_lin = torch.sqrt(torch.clamp(1.0 - w_rff, min=1e-4))
+        w_rff_s = torch.sqrt(torch.clamp(w_rff, min=1e-4))
+        k = torch.cat([w_lin * k_lin, w_rff_s * k_rff], dim=-1)
+        k = k / torch.clamp(torch.sqrt(torch.sum(k * k, dim=-1, keepdim=True) + 1e-8), min=1e-6)
+        return k
+
+    def extract_key_causal(
+        self,
+        x_l0_scaled: torch.Tensor,
+        x_tap_scaled: torch.Tensor,
+        return_attn: bool = False,
+    ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+        B, T, _ = x_l0_scaled.shape
+        dev = x_l0_scaled.device
+        att_h = self.key_attn_ln(F.silu(self.key_attn_in(x_tap_scaled)))
+        cap = self.key_attn_cap
+        att_logits = cap * torch.tanh((4.0 * self.key_attn_out(att_h)) / cap)
+        scores = att_logits.permute(0, 2, 1)[:, :, None, :].expand(B, self.n_heads, T, T)
+        triu_mask = torch.triu(torch.ones((T, T), dtype=torch.bool, device=dev), diagonal=1)
+        scores_masked = scores.masked_fill(triu_mask[None, None, :, :], -1e9)
+        alpha_causal = torch.softmax(scores_masked, dim=-1)
+        k_causal = self.pool_entity_keys_from_alpha_causal(x_l0_scaled, alpha_causal)
+        return (k_causal, alpha_causal) if return_attn else (k_causal, None)
+
+    def read_causal(
+        self, M: torch.Tensor, k_causal: torch.Tensor
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        r = torch.einsum("bhvk,bhtk->bthv", M, k_causal)
+        r_norm = torch.clamp(torch.sqrt(torch.sum(r * r, dim=-1) + 1e-4) - 1e-2, min=0.0)
+        r_probe = torch.sum(r * self.v_probe[None, None, :, :], dim=-1)
+        return r, r_norm, r_probe
+
     def read(self, M: torch.Tensor, k: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         r = torch.matmul(M, k[:, :, :, None])[..., 0]
         r_norm = torch.clamp(torch.sqrt(torch.sum(r * r, dim=-1) + 1e-4) - 1e-2, min=0.0)
@@ -1322,6 +1414,76 @@ class RegisterLoRAAdapterTorch(nn.Module):
         )
         return z_mem, dbg
 
+    def compute_query_readout_causal(
+        self,
+        sym_state: SymState,
+        x_l0_scaled: torch.Tensor,
+        x_tap_scaled: torch.Tensor,
+        return_debug: bool = False,
+    ) -> Tuple[torch.Tensor, Optional[Dict[str, Any]]]:
+        """Strictly prefix-causal query readout producing `[B, T, d_mem]` with zero look-ahead."""
+        B, T, _ = x_l0_scaled.shape
+        dev = x_l0_scaled.device
+        sym_state = sym_state.to(device=dev)
+        if self.ablate_evict_sym_cache:
+            sym_state = SymState.zeros(
+                batch_size=B,
+                n_heads=self.n_heads,
+                d_v=self.d_v,
+                d_k=self.d_k,
+                n_ch=self.n_ch,
+                device=dev,
+            )
+
+        q_c, alpha_q = self.assoc_mem.extract_key_causal(
+            x_l0_scaled, x_tap_scaled, return_attn=return_debug
+        )
+        M_use = torch.zeros_like(sym_state.M) if self.ablate_zero_assoc_matrix else sym_state.M
+        r_q, norm_q, probe_q = self.assoc_mem.read_causal(M_use, q_c)
+        if self.ablate_zero_assoc_matrix:
+            r_q = torch.zeros_like(r_q)
+            norm_q = torch.zeros_like(norm_q)
+            probe_q = torch.zeros_like(probe_q)
+            m_occ = torch.zeros((B, self.n_heads), dtype=torch.float32, device=dev)
+        elif self.stage0_entity_lock:
+            m_occ = torch.zeros((B, self.n_heads), dtype=torch.float32, device=dev)
+        else:
+            m_occ = torch.sum(M_use * M_use, dim=(-2, -1))
+
+        if self.ablate_zero_scalar_alu:
+            s_alu = torch.zeros((B, self.scalar_alu.d_out), dtype=torch.float32, device=dev)
+        else:
+            s_alu = self.scalar_alu.readout(sym_state.h_alu)
+
+        s_alu_t = s_alu[:, None, :].expand(B, T, self.scalar_alu.d_out)
+        occ_t = m_occ[:, None, :].expand(B, T, self.n_heads)
+        z_mem = torch.cat(
+            [
+                s_alu_t,
+                3.0 * r_q.reshape(B, T, self.n_heads * self.d_v),
+                4.0 * norm_q,
+                4.0 * probe_q,
+                24.0 * torch.tanh(occ_t / 24.0),
+                3.0 * torch.tanh(occ_t / 2.0),
+            ],
+            dim=-1,
+        )
+
+        dbg = (
+            {
+                "q_c": q_c,
+                "alpha_q": alpha_q,
+                "r_q": r_q,
+                "norm_q": norm_q,
+                "probe_q": probe_q,
+                "m_occ": m_occ,
+                "s_alu": s_alu,
+            }
+            if return_debug
+            else None
+        )
+        return z_mem, dbg
+
 
 # ==============================================================================
 # RegisterLoRATorch — Hook-Based Training & Inference Runtime
@@ -1410,7 +1572,7 @@ class RegisterLoRATorch:
             if mode == "query_decode":
                 return None
             x_emb, _ = self._extract_hidden_arg(args, kwargs)
-            if mode in ("ingest", "extract_prefix", "query_prefill"):
+            if mode in ("ingest", "extract_prefix", "query_prefill", "query_prefill_causal"):
                 x0_norm = mod.input_layernorm(x_emb)
                 ctx["x_l0_scaled"] = unit_rms_l2_scale_torch(x0_norm)
             return None
@@ -1447,6 +1609,17 @@ class RegisterLoRATorch:
                 ctx["z_mem"] = z_mem
                 ctx["query_debug"] = dbg
                 z = z_mem
+            elif mode == "query_prefill_causal":
+                x_tap_scaled = unit_rms_l2_scale_torch(mod.input_layernorm(h_pre))
+                z_mem, dbg = self.adapter_module.compute_query_readout_causal(
+                    ctx["sym_state"],
+                    ctx["x_l0_scaled"],
+                    x_tap_scaled,
+                    return_debug=ctx.get("return_debug", False),
+                )
+                ctx["z_mem"] = z_mem
+                ctx["query_debug"] = dbg
+                z = z_mem
             elif mode == "query_decode":
                 z = ctx["z_mem"]
             else:
@@ -1473,7 +1646,7 @@ class RegisterLoRATorch:
             def _make_mid_hook(_l_key: str):
                 def _pre_mid(mod, args, kwargs):
                     ctx = self._ctx
-                    if ctx is None or ctx["mode"] not in ("query_prefill", "query_decode"):
+                    if ctx is None or ctx["mode"] not in ("query_prefill", "query_prefill_causal", "query_decode"):
                         return None
                     h_l, is_pos = self._extract_hidden_arg(args, kwargs)
                     z = ctx["z_cur"]
@@ -1495,7 +1668,7 @@ class RegisterLoRATorch:
 
         def _post_norm(mod, args, output):
             ctx = self._ctx
-            if ctx is None or ctx["mode"] not in ("query_prefill", "query_decode"):
+            if ctx is None or ctx["mode"] not in ("query_prefill", "query_prefill_causal", "query_decode"):
                 return output
             x_norm = output
             if not self.adapter_module.ablate_zero_readback:
@@ -1990,6 +2163,32 @@ class RegisterLoRATorch:
             "mode": "query_prefill",
             "sym_state": sym_state,
             "prompt_mask": prompt_mask,
+            "x_l0_scaled": None,
+            "z_mem": None,
+            "z_cur": None,
+        }
+        self._ctx = ctx
+        try:
+            out = self.hf_model(input_ids=ids, use_cache=False)
+        finally:
+            self._ctx = None
+        return out.logits
+
+    @torch.inference_mode()
+    def query_chunk_logits_causal(
+        self,
+        chunk_ids: Union[Sequence[int], torch.Tensor],
+        sym_state: Optional[SymState] = None,
+    ) -> torch.Tensor:
+        """Strictly prefix-causal next-token logits with zero within-passage look-ahead."""
+        ids = self._as_ids_tensor(chunk_ids)
+        B = int(ids.shape[0])
+        if sym_state is None:
+            sym_state = self.make_sym_state(batch_size=B)
+
+        ctx: Dict[str, Any] = {
+            "mode": "query_prefill_causal",
+            "sym_state": sym_state,
             "x_l0_scaled": None,
             "z_mem": None,
             "z_cur": None,

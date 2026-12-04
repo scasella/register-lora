@@ -16,3 +16,4 @@ dist/
 *.toc
 .venv/
 venv/
+benchmarks/figures/

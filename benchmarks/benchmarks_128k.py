@@ -841,6 +841,37 @@ def babilong_episode_to_full_training(spec: BackboneSpec, tok: Any, ep: Dict[str
     return u_ids + a_ids, [0] * len(u_ids) + [1] * len(a_ids)
 
 
+def babilong_episode_to_full_training_multi(
+    spec: BackboneSpec, tok: Any, ep: Dict[str, Any]
+) -> List[Tuple[List[int], List[int]]]:
+    """Emit one `(input_ids, loss_mask)` pair for EVERY query `q` in `ep['queries']`, truncated at `step_idx`."""
+    items: List[Tuple[List[int], List[int]]] = []
+    for q in ep["queries"]:
+        n_c = int(q["step_idx"])
+        doc = "\n".join(ep["chunks_text"][:n_c])
+        u_str = (
+            spec.format_system(BABILONG_SYS_PROMPT)
+            + spec.format_user(f"{doc}\n\nQuestion: {q['question']}\nAnswer:")
+            + spec.format_assistant_prefix(empty_think=True)
+        )
+        a_str = f"{q['target']}{spec.format_assistant_end()}"
+        u_ids = tok.encode(u_str, add_special_tokens=False)
+        a_ids = tok.encode(a_str, add_special_tokens=False)
+        items.append((u_ids + a_ids, [0] * len(u_ids) + [1] * len(a_ids)))
+    return items
+
+
+def normalize_babilong_pred_label(pred_text: str) -> str:
+    """Normalize first predicted token (matching `grade_babilong_answer`) for histogram auditing."""
+    pred_clean = re.sub(r"[^a-z0-9\s]", " ", pred_text.lower()).strip()
+    if not pred_clean:
+        return "<empty>"
+    toks = pred_clean.split()
+    num_map = {"0": "none", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "zero": "none"}
+    first = num_map.get(toks[0], toks[0])
+    return first
+
+
 def grade_babilong_answer(pred_text: str, target: str) -> bool:
     """Official BABILong exact-word / normalized substring match."""
     pred_clean = re.sub(r"[^a-z0-9\s]", " ", pred_text.lower()).strip()
@@ -867,12 +898,16 @@ def eval_babilong_horizon_torch(
     target_chunk_tokens: int = 96,
     max_wall_seconds: Optional[float] = None,
     capture_gate_trace: bool = False,
+    record_predictions: bool = False,
 ) -> Dict[str, Any]:
     """Evaluate `BABILong` horizon (`4k..128k`) for RegisterLoRA, RMT-LoRA, Sliding-4K, Full-KV, Stock."""
     reset_peak_vram()
     t0 = time.perf_counter()
     correct_vec: List[int] = []
+    pred_labels: List[str] = []
+    gold_labels: List[str] = []
     total_stream_tokens = 0
+    model_processed_tokens = 0
     state_bytes = 0
     status = "completed"
     gate_trace_sample = None
@@ -885,7 +920,8 @@ def eval_babilong_horizon_torch(
         try:
             if mode == "register_zero_kv":
                 chunks = chunk_text_by_sentences_uniform(row["input"], tok, target_tokens=target_chunk_tokens, max_tokens=150)
-                total_stream_tokens += sum(len(c) for c in chunks)
+                n_ch_tok = sum(len(c) for c in chunks)
+                total_stream_tokens += n_ch_tok
                 do_trace = capture_gate_trace and (idx == 0)
                 pbs = 32 if (torch.cuda.is_available() and torch.cuda.get_device_properties(0).total_memory / GIB >= 36.0) else 16
                 sym, gtrace = model.ingest_chunks_fast(chunks, prefix_batch_size=pbs, return_gate_trace=do_trace)
@@ -893,17 +929,20 @@ def eval_babilong_horizon_torch(
                     gate_trace_sample = gtrace
                 state_bytes = sym.nbytes()
                 q_ids = tok.encode(format_babilong_query_prompt(spec, row["question"]), add_special_tokens=False)
+                model_processed_tokens += n_ch_tok + len(q_ids)
                 pred, _, _ = model.generate_from_chunk(q_ids, sym_state=sym, max_tokens=10, stop_on_newline=True)
 
             elif mode == "rmt_zero_kv":
                 chunks = chunk_text_by_sentences_uniform(row["input"], tok, target_tokens=target_chunk_tokens)
-                total_stream_tokens += sum(len(c) for c in chunks)
+                n_ch_tok = sum(len(c) for c in chunks)
+                total_stream_tokens += n_ch_tok
                 do_trace = capture_gate_trace and (idx == 0)
                 mem, dtrace = model.ingest_chunks_with_drift(chunks, record_drift=do_trace)
                 if do_trace:
                     gate_trace_sample = dtrace
                 state_bytes = model.state_nbytes
                 q_ids = tok.encode(format_babilong_query_prompt(spec, row["question"]), add_special_tokens=False)
+                model_processed_tokens += n_ch_tok + len(q_ids)
                 pred, _ = model.generate_from_chunk(q_ids, mem=mem, max_tokens=10, stop_on_newline=True)
 
             elif mode in ("matched_sliding_4k", "matched_full_kv", "stock_full_kv", "stock_zero_kv"):
@@ -911,6 +950,7 @@ def eval_babilong_horizon_torch(
                 total_stream_tokens += len(doc_ids)
                 if mode == "stock_zero_kv":
                     q_ids = tok.encode(format_babilong_query_prompt(spec, row["question"]), add_special_tokens=False)
+                    model_processed_tokens += len(q_ids)
                     pred, _, pkv = stock_generate_greedy_torch(model, spec, tok, q_ids, max_tokens=10, stop_on_newline=True)
                     del pkv
                     state_bytes = 0
@@ -925,6 +965,7 @@ def eval_babilong_horizon_torch(
                         add_special_tokens=False,
                     )
                     full_prompt = prefix_ids + use_ids + suffix_ids
+                    model_processed_tokens += len(full_prompt)
                     if mode == "stock_full_kv":
                         pred, _, pkv = stock_generate_greedy_torch(
                             model, spec, tok, full_prompt, max_tokens=10, stop_on_newline=True, prefill_chunk_size=2048
@@ -939,6 +980,9 @@ def eval_babilong_horizon_torch(
                 raise ValueError(f"Unknown BABILong eval mode: {mode}")
 
             correct_vec.append(1 if grade_babilong_answer(pred, row["target"]) else 0)
+            if record_predictions:
+                pred_labels.append(normalize_babilong_pred_label(pred))
+                gold_labels.append(str(row["target"]).strip().lower())
         except torch.cuda.OutOfMemoryError:
             status = "cuda_oom"
             cleanup_torch()
@@ -955,14 +999,21 @@ def eval_babilong_horizon_torch(
         "acc_pct": round(100.0 * sum(correct_vec) / max(n_done, 1), 2) if n_done > 0 else 0.0,
         "avg_stream_tokens": round(total_stream_tokens / max(n_done, 1), 1) if n_done > 0 else 0.0,
         "total_tokens": total_stream_tokens,
+        "model_processed_tokens": model_processed_tokens,
         "elapsed_s": round(dt, 2),
         "tok_per_sec": round(total_stream_tokens / max(dt, 1e-6), 1),
+        "model_tok_per_sec": round(model_processed_tokens / max(dt, 1e-6), 1),
         "peak_vram_gib": round(peak_gib, 3),
         "state_bytes": int(state_bytes),
         "state_kb": round(state_bytes / 1024.0, 2),
         "state_mb": round(state_bytes / (1024.0**2), 2),
         "correct_vec": correct_vec,
     }
+    if record_predictions:
+        from collections import Counter
+
+        res["pred_histogram"] = dict(sorted(Counter(pred_labels).items()))
+        res["gold_histogram_completed"] = dict(sorted(Counter(gold_labels).items()))
     if gate_trace_sample is not None:
         res["trace_sample"] = gate_trace_sample
     return res
@@ -1111,13 +1162,14 @@ def build_ruler_vt_datasets(
         for i in range(n_train)
     ]
 
-    # Target ~115 tokens/chunk -> 4K=35c, 16K=140c, 32K=280c, 64K=560c, 128K=1120c
+    # Empirically ~93.7 tokens/chunk -> 35=3.3K, 140=13.2K, 280=26.3K, 560=52.4K, 1120=105.0K, 1370=~128.4K!
     horizon_chunks = {
         "4k": 35,
         "16k": 140,
         "32k": 280,
         "64k": 560,
         "128k": 1120,
+        "128k_true": 1370,
     }
     out: Dict[str, List[Dict[str, Any]]] = {"train": train_eps}
     for h_i, (hz, nc) in enumerate(horizon_chunks.items()):
@@ -1168,6 +1220,26 @@ def ruler_episode_to_full_training(spec: BackboneSpec, tok: Any, ep: Dict[str, A
     return u_ids + a_ids, [0] * len(u_ids) + [1] * len(a_ids)
 
 
+def ruler_episode_to_full_training_multi(
+    spec: BackboneSpec, tok: Any, ep: Dict[str, Any]
+) -> List[Tuple[List[int], List[int]]]:
+    """Emit one `(input_ids, loss_mask)` pair for EVERY query `q` in `ep['queries']` (including chain_a[-1]!)."""
+    items: List[Tuple[List[int], List[int]]] = []
+    for q in ep["queries"]:
+        n_c = int(q["step_idx"])
+        doc = "\n".join(ep["chunks_text"][:n_c])
+        u_str = (
+            spec.format_system(RULER_SYS_PROMPT)
+            + spec.format_user(f"{doc}\n\nWhat is the current value of variable {q['var']}?")
+            + spec.format_assistant_prefix(empty_think=True)
+        )
+        a_str = f"{q['target']}{spec.format_assistant_end()}"
+        u_ids = tok.encode(u_str, add_special_tokens=False)
+        a_ids = tok.encode(a_str, add_special_tokens=False)
+        items.append((u_ids + a_ids, [0] * len(u_ids) + [1] * len(a_ids)))
+    return items
+
+
 def grade_ruler_answer(pred_text: str, target: str) -> bool:
     m = re.search(r"\b(\d+)\b", pred_text)
     if not m:
@@ -1189,6 +1261,7 @@ def eval_ruler_horizon_torch(
     t0 = time.perf_counter()
     correct_vec: List[int] = []
     total_stream_tokens = 0
+    model_processed_tokens = 0
     state_bytes = 0
     status = "completed"
     trace_sample = None
@@ -1202,7 +1275,8 @@ def eval_ruler_horizon_torch(
         try:
             if mode == "register_zero_kv":
                 chunks = [tok.encode(ch, add_special_tokens=False) for ch in ep["chunks_text"]]
-                total_stream_tokens += sum(len(c) for c in chunks)
+                n_ch_tok = sum(len(c) for c in chunks)
+                total_stream_tokens += n_ch_tok
                 do_trace = capture_gate_trace and (idx == 0)
                 pbs = 32 if (torch.cuda.is_available() and torch.cuda.get_device_properties(0).total_memory / GIB >= 36.0) else 16
                 sym, gtrace = model.ingest_chunks_fast(chunks, prefix_batch_size=pbs, return_gate_trace=do_trace)
@@ -1210,17 +1284,20 @@ def eval_ruler_horizon_torch(
                     trace_sample = gtrace
                 state_bytes = sym.nbytes()
                 q_ids = tok.encode(format_ruler_query_prompt(spec, q["var"]), add_special_tokens=False)
+                model_processed_tokens += n_ch_tok + len(q_ids)
                 pred, _, _ = model.generate_from_chunk(q_ids, sym_state=sym, max_tokens=8, stop_on_newline=True)
 
             elif mode == "rmt_zero_kv":
                 chunks = [tok.encode(ch, add_special_tokens=False) for ch in ep["chunks_text"]]
-                total_stream_tokens += sum(len(c) for c in chunks)
+                n_ch_tok = sum(len(c) for c in chunks)
+                total_stream_tokens += n_ch_tok
                 do_trace = capture_gate_trace and (idx == 0)
                 mem, dtrace = model.ingest_chunks_with_drift(chunks, record_drift=do_trace)
                 if do_trace:
                     trace_sample = dtrace
                 state_bytes = model.state_nbytes
                 q_ids = tok.encode(format_ruler_query_prompt(spec, q["var"]), add_special_tokens=False)
+                model_processed_tokens += n_ch_tok + len(q_ids)
                 pred, _ = model.generate_from_chunk(q_ids, mem=mem, max_tokens=8, stop_on_newline=True)
 
             elif mode in ("matched_sliding_4k", "matched_full_kv", "stock_full_kv", "stock_zero_kv"):
@@ -1228,6 +1305,7 @@ def eval_ruler_horizon_torch(
                 total_stream_tokens += len(doc_ids)
                 if mode == "stock_zero_kv":
                     q_ids = tok.encode(format_ruler_query_prompt(spec, q["var"]), add_special_tokens=False)
+                    model_processed_tokens += len(q_ids)
                     pred, _, pkv = stock_generate_greedy_torch(model, spec, tok, q_ids, max_tokens=8, stop_on_newline=True)
                     del pkv
                     state_bytes = 0
@@ -1242,6 +1320,7 @@ def eval_ruler_horizon_torch(
                         add_special_tokens=False,
                     )
                     full_prompt = prefix_ids + use_ids + suffix_ids
+                    model_processed_tokens += len(full_prompt)
                     if mode == "stock_full_kv":
                         pred, _, pkv = stock_generate_greedy_torch(
                             model, spec, tok, full_prompt, max_tokens=8, stop_on_newline=True, prefill_chunk_size=2048
@@ -1272,8 +1351,10 @@ def eval_ruler_horizon_torch(
         "acc_pct": round(100.0 * sum(correct_vec) / max(n_done, 1), 2) if n_done > 0 else 0.0,
         "avg_stream_tokens": round(total_stream_tokens / max(n_done, 1), 1) if n_done > 0 else 0.0,
         "total_tokens": total_stream_tokens,
+        "model_processed_tokens": model_processed_tokens,
         "elapsed_s": round(dt, 2),
         "tok_per_sec": round(total_stream_tokens / max(dt, 1e-6), 1),
+        "model_tok_per_sec": round(model_processed_tokens / max(dt, 1e-6), 1),
         "peak_vram_gib": round(peak_gib, 3),
         "state_bytes": int(state_bytes),
         "state_kb": round(state_bytes / 1024.0, 2),

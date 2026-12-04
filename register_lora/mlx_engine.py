@@ -818,7 +818,7 @@ class RegisterLoRAMLX(nn.Module):
         from mlx_lm import load as mlx_load
         from transformers import AutoTokenizer
 
-        model_id = model_id
+        model_id = str(model_path)
         if enable_fast_qwen_vjp and ("qwen3.5" in model_id.lower() or "qwen3_5" in model_id.lower()):
             try:
                 from register_lora.shields import _ensure_splitbus_importable

@@ -34,14 +34,18 @@ Query JSON:
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import pyarrow.parquet as pq
-
-from register_lora_v4 import SWEBENCH_PARQUET_PATH, WIKITEXT_DIR_PATH
+SWEBENCH_PARQUET_PATH = (
+    Path(os.environ["SWEBENCH_PARQUET_PATH"]) if os.environ.get("SWEBENCH_PARQUET_PATH") else None
+)
+WIKITEXT_DIR_PATH = (
+    Path(os.environ["WIKITEXT_DIR_PATH"]) if os.environ.get("WIKITEXT_DIR_PATH") else None
+)
 
 SYSTEM_PROMPT = (
     "You are an engineering project ledger tracking active tracked component issues across "
@@ -226,12 +230,21 @@ class RealProseCorpus:
 
     def __init__(
         self,
-        swebench_path: Path = SWEBENCH_PARQUET_PATH,
-        wikitext_dir: Path = WIKITEXT_DIR_PATH,
+        swebench_path: Optional[Path] = SWEBENCH_PARQUET_PATH,
+        wikitext_dir: Optional[Path] = WIKITEXT_DIR_PATH,
     ):
-        swe_table = pq.read_table(str(swebench_path), columns=["problem_statement", "repo"])
-        swe_texts = swe_table["problem_statement"].to_pylist()
-        swe_repos = swe_table["repo"].to_pylist()
+        if swebench_path is not None and Path(swebench_path).exists():
+            import pyarrow.parquet as pq
+
+            swe_table = pq.read_table(str(swebench_path), columns=["problem_statement", "repo"])
+            swe_texts = swe_table["problem_statement"].to_pylist()
+            swe_repos = swe_table["repo"].to_pylist()
+        else:
+            from datasets import load_dataset
+
+            swe_ds = load_dataset("princeton-nlp/SWE-bench_Verified", split="test")
+            swe_texts = [str(r["problem_statement"]) for r in swe_ds]
+            swe_repos = [str(r["repo"]) for r in swe_ds]
 
         # Clean & slice SWE-bench issues: rows [0:250] strictly train, [250:500] strictly eval
         self.train_swe = self._slice_docs(
@@ -243,10 +256,19 @@ class RealProseCorpus:
             target_chars=750,
         )
 
-        # WikiText-2: train parquet strictly train; validation + test strictly eval
-        wt_train_rows = pq.read_table(str(wikitext_dir / "train-00000-of-00001.parquet"), columns=["text"])["text"].to_pylist()
-        wt_val_rows = pq.read_table(str(wikitext_dir / "validation-00000-of-00001.parquet"), columns=["text"])["text"].to_pylist()
-        wt_test_rows = pq.read_table(str(wikitext_dir / "test-00000-of-00001.parquet"), columns=["text"])["text"].to_pylist()
+        # WikiText-2: train split strictly train; validation + test strictly eval
+        if wikitext_dir is not None and (Path(wikitext_dir) / "train-00000-of-00001.parquet").exists():
+            import pyarrow.parquet as pq
+
+            wt_train_rows = pq.read_table(str(Path(wikitext_dir) / "train-00000-of-00001.parquet"), columns=["text"])["text"].to_pylist()
+            wt_val_rows = pq.read_table(str(Path(wikitext_dir) / "validation-00000-of-00001.parquet"), columns=["text"])["text"].to_pylist()
+            wt_test_rows = pq.read_table(str(Path(wikitext_dir) / "test-00000-of-00001.parquet"), columns=["text"])["text"].to_pylist()
+        else:
+            from datasets import load_dataset
+
+            wt_train_rows = [str(r["text"]) for r in load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="train")]
+            wt_val_rows = [str(r["text"]) for r in load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="validation")]
+            wt_test_rows = [str(r["text"]) for r in load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")]
 
         self.train_wiki = self._pack_paragraphs(wt_train_rows, target_chars=840, max_chunks=2000)
         self.eval_wiki = self._pack_paragraphs(wt_val_rows + wt_test_rows, target_chars=840, max_chunks=1200)

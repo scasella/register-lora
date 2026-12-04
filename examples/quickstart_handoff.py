@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal Runnable Example: Apple MLX Ingest -> 16.04 KB Disk Save -> PyTorch Resume + Ring-0 Shield.
+"""Minimal Runnable Example: Apple MLX Ingest -> 16.04 KiB Disk Save -> PyTorch Resume + Ring-0 Shield.
 
 Override `QWEN_MODEL` if using a local HuggingFace snapshot directory instead of `"Qwen/Qwen3.5-0.8B"`.
 """
@@ -21,18 +21,19 @@ SHIELD_PATH = REPO_ROOT / "checkpoints/shields/production_agent_shield.safetenso
 
 def main() -> None:
     system_prompt = (
-        "You are a stateful software engineering assistant tracking edited source files "
-        "and test status. Output strictly valid JSON on check-in queries."
+        "You are an autonomous software engineering agent tracking repository build state "
+        "and modified source files across multi-turn tool outputs. Follow instructions concisely."
     )
     chunks_text = [
-        "Turn 1: Edited `pkg/cache.go` (+14/-3) to add LRU eviction. Tests not yet run.",
-        "Turn 2: Edited `README.md` (+8/-1) with setup instructions.",
-        "Turn 3: Edited `pkg/router.go` (+22/-5) to fix timeout handling.",
-        "Turn 4: Edited `pkg/cache.go` (+3/-1) to resolve edge-case lock contention (duplicate file edit).",
+        "[tool:edit_file] Modified source module `pkg/cache.go` (+14/-3 LOC) around `evict_lru`.",
+        "[tool:edit_file] Revised non-code document `SECURITY.md` (+8/-1 lines): refreshed examples and headings.",
+        "[tool:edit_file] Modified source module `pkg/worker.go` (+22/-5 LOC) around `handle_timeout`.",
+        "[tool:edit_file] Patched code unit `pkg/cache.go` (+3/-1 diff) adjusting `evict_lru` logic.",
     ]
     query_text = (
-        "Check-in for `pkg/cache.go`: output strictly valid JSON "
-        '{"action": "...", "modified_src_count": N, "target_file_dirty": true/false}.'
+        "Workspace audit for `pkg/cache.go`: emit strictly one JSON object with \"action\" "
+        "(run_tests, fix_code, or git_commit), \"modified_src_count\" for how many distinct code files "
+        "remain untested since the most recent green suite, and \"target_file_dirty\" indicating if `pkg/cache.go` is currently dirty."
     )
 
     with tempfile.TemporaryDirectory() as td:
@@ -57,7 +58,7 @@ def main() -> None:
         t0 = time.perf_counter()
         n_bytes = state.save(session_path)
         save_ms = (time.perf_counter() - t0) * 1000.0
-        print(f"      Saved SymState: raw={state.nbytes():,} B, disk={n_bytes:,} B ({n_bytes/1024:.2f} KB) in {save_ms:.3f} ms")
+        print(f"      Saved SymState: raw={state.nbytes():,} B, disk={n_bytes:,} B ({n_bytes/1024:.2f} KiB) in {save_ms:.3f} ms")
 
         mlx_eng.unload()
         del mlx_eng, state
@@ -71,8 +72,8 @@ def main() -> None:
         resumed = SymState.load(session_path)
         for ch in chunk_ids[2:]:
             resumed = pt_eng.ingest_chunk(ch, resumed)
-        gen_ids = pt_eng.generate_with_state(query_ids, resumed, max_new_tokens=64)
-        print("      Output:", pt_eng.tok.decode(gen_ids, skip_special_tokens=False))
+        text, _, _ = pt_eng.generate_from_chunk(query_ids, sym_state=resumed, max_tokens=64, stop_on_close_brace=True)
+        print("      Output:", text)
 
 
 if __name__ == "__main__":

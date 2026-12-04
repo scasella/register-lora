@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "register-lora"
 version = "0.4.1"
-description = "RegisterLoRA: Compaction-Proof O(1) Associative-Scalar Working Memory (16-32 KB Zero-KV) for Frozen LLMs across Apple MLX & PyTorch"
+description = "RegisterLoRA: Fixed-Size Associative and Scalar Working Memory (16-32 KiB Zero-KV) for Frozen LLMs across Apple MLX & PyTorch"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
