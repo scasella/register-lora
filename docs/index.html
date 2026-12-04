@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RegisterLoRA v0.4.1 — 128K Zero-KV Working Memory & Dual-Backend Showcase</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg-card: #0f172a;
+    --bg-elev: #15213a;
+    --border: #1e293b;
+    --border-hi: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --indigo: #818cf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --orange: #f97316;
+    --rose: #f43f5e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,0.12), transparent 60%),
+                radial-gradient(1000px 500px at 85% 0%, rgba(129,140,248,0.10), transparent 55%),
+                var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 22px 64px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 6px;
+  }
+  h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 14px; max-width: 740px; margin-top: 6px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-family: var(--mono); font-size: 11px; padding: 5px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.32); color: #bae6fd;
+  }
+  .badge.green { background: rgba(52,211,153,0.10); border-color: rgba(52,211,153,0.35); color: #a7f3d0; }
+  .badge.purple { background: rgba(129,140,248,0.12); border-color: rgba(129,140,248,0.38); color: #c7d2fe; }
+
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 26px;
+  }
+  .kpi {
+    background: linear-gradient(180deg, rgba(21,33,58,0.85), rgba(15,23,42,0.92));
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .kpi-label { font-size: 11px; font-family: var(--mono); text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+  .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; font-family: var(--mono); color: #f8fafc; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .kpi-val.cyan { color: var(--cyan); }
+  .kpi-val.green { color: var(--emerald); }
+  .kpi-val.purple { color: var(--indigo); }
+
+  .panel {
+    background: rgba(15,23,42,0.90); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; margin-bottom: 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .panel-title { font-size: 18px; font-weight: 700; margin: 0; }
+  .panel-desc { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+
+  .seg {
+    display: inline-flex; background: #090f1e; border: 1px solid var(--border);
+    border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap;
+  }
+  .seg button {
+    background: transparent; border: none; color: var(--muted); font-family: var(--mono);
+    font-size: 12px; padding: 6px 11px; border-radius: 7px; cursor: pointer; transition: all 0.15s;
+  }
+  .seg button:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .seg button.active { background: rgba(56,189,248,0.18); color: #e0f2fe; border: 1px solid rgba(56,189,248,0.45); }
+
+  .chart-wrap { position: relative; width: 100%; overflow-x: auto; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+  @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .subcard {
+    background: #0a1020; border: 1px solid var(--border); border-radius: 12px; padding: 15px;
+  }
+  .subcard h3 { margin: 0 0 10px; font-size: 13px; font-family: var(--mono); text-transform: uppercase; color: var(--cyan); letter-spacing: 0.06em; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .btn {
+    background: var(--bg-elev); border: 1px solid var(--border-hi); color: var(--text);
+    font-family: var(--mono); font-size: 12px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--cyan); color: #e0f2fe; }
+  .btn.primary { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.5); color: #e0f2fe; }
+  input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--cyan); }
+
+  .snippet-box {
+    font-family: var(--mono); font-size: 12px; background: #060a14;
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    color: #cbd5e1; min-height: 76px; white-space: pre-wrap; word-break: break-word;
+  }
+  .pill {
+    display: inline-block; font-family: var(--mono); font-size: 11px; padding: 2px 8px;
+    border-radius: 6px; margin-right: 6px; font-weight: 600;
+  }
+  .pill.write { background: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .pill.nowrite { background: rgba(148,163,184,0.15); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+  .pill.reset { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
+  .pill.erase { background: rgba(251,191,36,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
+  .pill.shield { background: rgba(52,211,153,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
+
+  .head-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .head-cell {
+    background: #0d1528; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center;
+  }
+  .head-cell .hname { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .head-cell .hocc { font-family: var(--mono); font-size: 16px; font-weight: 700; color: #f8fafc; margin: 2px 0; }
+  .bar-bg { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--indigo)); border-radius: 99px; transition: width 0.2s; }
+
+  .alu-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 8px; }
+  .alu-cell {
+    background: #0d1528; border: 1px solid var(--border); border-radius: 6px; padding: 6px 2px; text-align: center;
+    font-family: var(--mono); font-size: 11px;
+  }
+  .alu-cell .ch { font-size: 9px; color: var(--muted); display: block; }
+
+  .probe-row { margin-bottom: 11px; }
+  .probe-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; margin-bottom: 4px; }
+  .probe-bars { display: flex; flex-direction: column; gap: 4px; }
+  .pbar-line { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; }
+  .pbar-tag { width: 76px; color: var(--muted); text-align: right; }
+  .pbar-track { flex: 1; height: 11px; background: #111b33; border-radius: 6px; overflow: hidden; }
+  .pbar-inner { height: 100%; border-radius: 6px; transition: width 0.3s; }
+  .pbar-val { width: 48px; text-align: right; color: var(--text); }
+
+  .nll-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; margin-top: 8px; }
+  .nll-table th, .nll-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .nll-table th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+  .good { color: var(--emerald); font-weight: 700; }
+  .bad { color: var(--rose); font-weight: 700; }
+
+  .handoff-banner {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: linear-gradient(90deg, rgba(56,189,248,0.14), rgba(52,211,153,0.14));
+    border: 1px solid rgba(56,189,248,0.4); font-family: var(--mono); font-size: 12px;
+  }
+  .tooltip {
+    position: absolute; pointer-events: none; background: rgba(7,11,20,0.96);
+    border: 1px solid var(--cyan); border-radius: 8px; padding: 8px 10px;
+    font-family: var(--mono); font-size: 11px; color: var(--text); display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 20; white-space: nowrap;
+  }
+  footer {
+    margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">register-lora v0.4.1 &middot; Offline Empirical Showcase &middot; Apple M4 Pro (24 GB)</div>
+      <h1>Compaction-Proof 16.04 KB Zero-KV Working Memory at 128K Tokens</h1>
+      <div class="subtitle">
+        Real empirical telemetry from <code>results_v4.json</code> &amp; <code>results_sdk.json</code>:
+        <code>Qwen3.5-0.8B</code> (Hybrid SSM+Attn) &amp; <code>Granite-3.1-2B-Instruct</code> (40L Pure GQA),
+        bidirectional <code>MLX &harr; PyTorch</code> live session handoff, <code>v4.1</code> surgical calibrations, and composable Ring-0 hardware shields.
+      </div>
+    </div>
+    <div class="badges">
+      <a class="badge" href="https://doi.org/10.5281/zenodo.24848746" target="_blank" rel="noopener" style="text-decoration:none">Preprint DOI: 10.5281/zenodo.24848746</a>
+      <a class="badge green" href="https://github.com/scasella/register-lora" target="_blank" rel="noopener" style="text-decoration:none">GitHub: scasella/register-lora</a>
+      <span class="badge">16,428 B Persistent State</span>
+      <span class="badge green">100% 4-Path MLX&harr;PyTorch Match</span>
+      <span class="badge purple">9/9 SHA-256 Verified &middot; 0 Base Weights Mutated</span>
+    </div>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">128K Real-Prose Exact Both (v4.1)</div>
+      <div class="kpi-val cyan">30.0% <span style="font-size:13px;color:var(--muted)">vs 0.0% Full-KV</span></div>
+      <div class="kpi-sub">55.0% count @ 129,020 tok &middot; 5,407 tok/s (4.88&times;) &middot; 2.10 GiB</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">State Compression @ 128K</div>
+      <div class="kpi-val purple">104,570&times;</div>
+      <div class="kpi-sub">16.04 KB constant vs 1,638.0 MB Full-KV &middot; 96.04% 32K NOWRITE</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Granite-3.1-2B OOD-Long (v4.1)</div>
+      <div class="kpi-val green">73.0% All / 100% Dirty</div>
+      <div class="kpi-sub">Beats Full-KV 61.0% All / 89.0% Dirty &middot; Live Wiki &Delta;NLL -0.1297</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">MLX &harr; PyTorch Session Handoff</div>
+      <div class="kpi-val">25/25 (100%)</div>
+      <div class="kpi-sub">Both Qwen (cos 0.9968) &amp; Granite (cos 0.9999) &middot; &lt;1.8 ms I/O</div>
+    </div>
+  </div>
+
+  <!-- PANEL 1: 2K -> 128K HORIZON WALL -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Panel 1 &mdash; The 2K &rarr; 128K Real-Prose Horizon Wall (SWE-bench + WikiText-2)</h2>
+        <p class="panel-desc">Trained strictly on ~1.5K-token (6&ndash;10 chunk) streams; evaluated zero-shot up to 600 chunks (129,020 tokens, 98.1% pure untouched human prose).</p>
+      </div>
+      <div class="seg" id="p1-metric-tabs">
+        <button class="active" data-metric="exact_both">Exact Both (%)</button>
+        <button data-metric="count">Count Acc (%)</button>
+        <button data-metric="open">Open Recall (%)</button>
+        <button data-metric="tok_s">Throughput (tok/s)</button>
+        <button data-metric="vram">Peak VRAM (GiB)</button>
+        <button data-metric="state_kb">State Size (log10 KB)</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="tooltip" id="p1-tooltip"></div>
+      <svg class="chart" id="p1-svg" viewBox="0 0 980 340"></svg>
+    </div>
+    <div class="legend" id="p1-legend"></div>
+    <div style="margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;">
+      <div class="subcard">
+        <h3>v4 &rarr; v4.1 Unlabeled-Prose Gate Calibration (32K Audit)</h3>
+        <div id="p1-gate-summary" style="font-family:var(--mono);font-size:12px;color:#cbd5e1;"></div>
+      </div>
+      <div class="subcard">
+        <h3>Why Compaction &amp; Full-KV Collapse Past 8K</h3>
+        <div style="font-size:12px;color:var(--muted);">
+          <b style="color:#f43f5e">Rolling /compact</b> hits <b>0.0% by 8K</b> (899 tok/s).
+          <b style="color:#eab308">Sliding-4K</b> evicts early needles (2.5% @ 32K, 5.0% @ 128K).
+          <b style="color:#f97316">Full-KV</b> balloons to <b>1,638 MB</b> KV (1,108 tok/s) and collapses to <b>0.0% at 64K &amp; 128K</b>.
+          <b style="color:#38bdf8">RegisterLoRA v4.1</b> stays flat at <b>16.04 KB, 2.10 GiB, 5,407 tok/s</b> and reaches <b>30.0% Exact Both (55.0% Count) @ 128K</b>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 2: LIVE STREAM & DUAL-BANK REGISTER INSPECTOR -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Panel 2 &mdash; Live Stream &amp; Dual-Bank Register Inspector (16.04 KB SymState + Ring-0 Shield)</h2>
+        <p class="panel-desc">Step-by-step playback of exported real runs showing <code>AssocDeltaMemory</code> (H=4 span-RFF occupancy &amp; gates), <code>DiscreteSymALU</code> (10 channels), and live <code>MLX &rarr; PyTorch</code> handoff.</p>
+      </div>
+      <div class="seg" id="p2-trace-tabs">
+        <button class="active" data-trace="prose">Real SWE-bench + WikiText (v4.1)</button>
+        <button data-trace="handoff">32-Turn MLX &rarr; 16.39 KB &rarr; PyTorch Handoff</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="p2-play">&#9654; Play</button>
+      <button class="btn" id="p2-prev">&larr; Prev</button>
+      <button class="btn" id="p2-next">Next &rarr;</button>
+      <input type="range" id="p2-slider" min="0" max="9" value="0" />
+      <span id="p2-step-label" style="font-family:var(--mono);font-size:12px;color:var(--cyan);min-width:110px;text-align:right;">Chunk 1 / 10</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="subcard">
+        <h3>Incoming Chunk &amp; Execution Telemetry</h3>
+        <div id="p2-pills" style="margin-bottom:8px;"></div>
+        <div class="snippet-box" id="p2-snippet"></div>
+        <div class="handoff-banner" id="p2-handoff-banner"></div>
+      </div>
+      <div class="subcard">
+        <h3>Bank 2: AssocDeltaMemory (H=4, d_k=256, 16.0 KB)</h3>
+        <div class="head-grid" id="p2-heads"></div>
+        <h3 style="margin-top:14px;">Bank 1: DiscreteSymALU (10 Channels, 40 B)</h3>
+        <div class="alu-grid" id="p2-alu"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;" class="subcard">
+      <h3>Occupancy Trajectory ||M_t[h]||_F&sup2; Across Stream Chunks</h3>
+      <svg class="chart" id="p2-occ-svg" viewBox="0 0 960 175"></svg>
+    </div>
+  </section>
+
+  <!-- PANEL 3: CROSS-BACKBONE PROOF & GRANITE v4.1 COLLATERAL FIX -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Panel 3 &mdash; Cross-Backbone Proof: Qwen3.5-0.8B vs Granite-3.1-2B-Instruct (40L Pure GQA)</h2>
+        <p class="panel-desc">Identical 16.04 KB architecture across hybrid SSM+Attention and 40-layer pure GQA (MuP multipliers 12&times;/0.22&times;/8&times;), plus the <code>v4 &rarr; v4.1</code> live-cache WikiText &Delta;NLL fix.</p>
+      </div>
+      <div class="seg" id="p3-arch-tabs">
+        <button class="active" data-arch="granite31">Granite-3.1-2B (40L GQA)</button>
+        <button data-arch="qwen35">Qwen3.5-0.8B (24L Hybrid)</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="subcard">
+        <h3 id="p3-probe-title">OOD-Long (24&ndash;36 Turns) Probe-by-Probe Comparison</h3>
+        <div id="p3-meta" style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:12px;"></div>
+        <div id="p3-probes"></div>
+      </div>
+      <div class="subcard">
+        <h3>Granite-3.1-2B Held-Out 200-Text WikiText NLL (30,707 Tokens)</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">
+          Surgical <code>v4.1</code> calibration freezes <code>sem_pooler</code>, <code>assoc_mem</code>, and <code>scalar_alu</code>, training only <code>compute_slots</code> &amp; <code>readbacks</code> with rank-<i>K</i> synthetic live states (<i>m</i><sub>occ</sub> &isin; [0, 14]).
+        </p>
+        <table class="nll-table" id="p3-nll-table"></table>
+        <h3 style="margin-top:16px;">Hybrid Learned (16.04 KB) + Ring-0 Shield (121.7 KB)</h3>
+        <div id="p3-shield-box" style="font-family:var(--mono);font-size:12px;color:#cbd5e1;"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>register-lora v0.4.1 &middot; Zero external CDN dependencies &middot; 100% offline reproducible telemetry</span>
+    <span id="footer-audit"></span>
+  </footer>
+</div>
+
+<script>
+const DATA = {"panel1":{"labels":["2K (10c)","8K (40c)","32K (160c)","64K (320c)","128K (600c)"],"pure_prose_pct":[45.7,70.1,92.6,96.2,98.1],"avg_tokens":[2074,8472,34216,68508,129020],"series":{"v41":{"name":"RegisterLoRA v4.1 (Zero-KV, 16.04 KB)","color":"#38bdf8","exact_both":[35.0,15.0,15.0,12.5,30.0],"count":[62.5,32.5,25.0,20.0,55.0],"open":[47.5,55.0,50.0,47.5,40.0],"tok_s":[4080.8,5059.4,5322.2,4018.2,5406.7],"vram":[2.065,2.089,2.091,2.101,2.097],"state_kb":[16.04,16.04,16.04,16.04,16.04]},"v4":{"name":"RegisterLoRA v4 (Zero-KV, 16.04 KB)","color":"#818cf8","exact_both":[27.5,22.5,15.0,17.5,20.0],"count":[50.0,37.5,27.5,30.0,30.0],"open":[50.0,47.5,47.5,60.0,70.0],"tok_s":[4099.7,5077.9,5391.5,5428.6,5450.8],"vram":[2.065,2.089,2.09,2.101,2.09],"state_kb":[16.04,16.04,16.04,16.04,16.04]},"full_kv":{"name":"Full-KV MatchedLoRA (up to 1,638 MB)","color":"#f97316","exact_both":[72.5,20.0,14.29,0.0,0.0],"count":[75.0,22.5,14.29,0.0,0.0],"open":[95.0,90.0,92.86,83.33,100.0],"tok_s":[3090.2,3352.6,2355.7,1736.9,1108.1],"vram":[2.199,2.399,2.983,3.677,4.853],"state_kb":[47712.0,133284.0,464976.0,888900.0,1677360.0]},"sliding_4k":{"name":"Sliding-4K MatchedLoRA (~76 MB KV)","color":"#eab308","exact_both":[72.5,12.5,2.5,10.0,5.0],"count":[75.0,15.0,2.5,10.0,5.0],"open":[95.0,82.5,47.5,72.5,65.0],"tok_s":[3083.1,3379.9,3366.8,3277.1,3155.8],"vram":[2.199,2.285,2.362,2.248,2.178],"state_kb":[47712.0,80820.0,79356.0,77100.0,77712.0]},"compact":{"name":"Rolling Text /compact (~0.12 KB text)","color":"#f43f5e","exact_both":[20.0,0.0,0.0,null,null],"count":[32.5,0.0,0.0,null,null],"open":[35.0,45.0,28.57,null,null],"tok_s":[947.7,936.8,898.8,null,null],"vram":[2.368,2.498,2.482,null,null],"state_kb":[0.12,0.12,0.12,null,null]}},"gates_compare_32k":{"v4":{"n_chunk_ticks":480,"alu_op_fracs":{"NOOP":0.9519,"INC":0.0481,"DEC":0.0,"RESET":0.0,"FLIP":0.0},"assoc_hold_frac":0.9885,"assoc_reset_frac":0.0115,"assoc_nowrite_frac":0.7276,"assoc_write1_frac":0.2724,"assoc_erase_zero_frac":0.0,"learned_gamma":[0.72,1.51,4.04,4.171],"learned_w_rff":[0.433,0.509,0.816,0.883]},"v41":{"n_chunk_ticks":480,"alu_op_fracs":{"NOOP":0.9181,"INC":0.0023,"DEC":0.0796,"RESET":0.0,"FLIP":0.0},"assoc_hold_frac":0.9911,"assoc_reset_frac":0.0089,"assoc_nowrite_frac":0.9604,"assoc_write1_frac":0.0396,"assoc_erase_zero_frac":0.187,"learned_gamma":[0.615,1.534,4.436,5.343],"learned_w_rff":[0.401,0.511,0.828,0.89]}}},"panel2":{"prose_trace":{"episode_id":"prose_ep_2","n_chunks":10,"query_prompt":"Tracked component status query for `ledger-core-7`: output strictly JSON {\"open_issue_count\": N, \"component_open\": true/false}.","gold_count":3,"gold_open":true,"model_output":"{\"open_issue_count\": 3, \"component_open\": true}","exact_both":true,"steps":[{"chunk_idx":0,"kind":"open_issue","component":null,"n_tokens":219,"snippet":"fun, maxiter, iprint, callback, maxls, **unknown_options)\n    333             # until the completion of the current minimization iteration.\n    334             ","occupancy_h":[0.88,0.0,1.0,1.0],"beta_h":[1.0,0.0,1.0,1.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.94,0.96,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.49,0.0]},{"chunk_idx":1,"kind":"resolve_issue","component":null,"n_tokens":180,"snippet":"On the death of Alphonso Vincent in 1932 , his son George inherited the property . He lived at the site in an old lorry until his death in 1973 . The mill passe","occupancy_h":[1.056,0.0,0.0,0.0],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,0.0,0.0],"erase_h":[1.0,0.07,0.11,0.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.98,0.0]},{"chunk_idx":2,"kind":"pure_prose","component":null,"n_tokens":183,"snippet":"The city @-@ state of Hamburg set up a full @-@ time office dedicated to opposing Scientology , the Scientology Task Force for the Hamburg Interior Authority , ","occupancy_h":[1.056,0.0,0.0,0.0],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.99,0.62,0.36,0.03],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.98,0.0]},{"chunk_idx":3,"kind":"pure_prose","component":null,"n_tokens":261,"snippet":"[GitHub Issue | pydata/xarray]\n`polyval` with timedelta64 coordinates produces wrong results\n### What happened?\n\nI'm not sure if this is a bug or an expected br","occupancy_h":[1.056,0.0,0.0,0.0],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[1.0,0.43,0.32,0.01],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.98,0.0]},{"chunk_idx":4,"kind":"open_issue","component":null,"n_tokens":212,"snippet":"nt, shape=shape,\n   2960                         filternorm=filternorm, filterrad=filterrad,\n-> 2961                         imlim=imlim, resample=resample, url","occupancy_h":[1.056,0.0,1.0,1.0],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.92,0.97,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1.47,0.0]},{"chunk_idx":5,"kind":"pure_prose","component":null,"n_tokens":201,"snippet":"In 2003 , MDOT replaced the Sturgeon River Bridge in Waucedah Township , Dickinson County . As of October 2011 , even though the old bridge was demolished and r","occupancy_h":[1.056,0.0,1.0,1.0],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.99,0.54,0.29,0.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1.97,0.0]},{"chunk_idx":6,"kind":"pure_prose","component":null,"n_tokens":312,"snippet":"[GitHub Issue | sympy/sympy]\n.subs on coth(log(tan(x))) errors for certain integral values\n    >>> from sympy import *\n    >>> x = Symbol('x')\n    >>> e = coth(","occupancy_h":[1.056,0.0,1.0,1.0],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[1.0,0.44,0.3,0.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2.46,0.0]},{"chunk_idx":7,"kind":"pure_prose","component":null,"n_tokens":208,"snippet":"Shikamaru Nara ( \u5948\u826f \u30b7\u30ab\u30de\u30eb , Nara Shikamaru ) is a fictional character in the Naruto manga and anime series created by Masashi Kishimoto . In the anime and manga ","occupancy_h":[1.056,0.0,1.0,1.0],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.99,0.64,0.38,0.05],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2.95,0.0]},{"chunk_idx":8,"kind":"open_issue","component":null,"n_tokens":187,"snippet":"The last of the historic bridges along a former segment of US 2 is the structure carrying Ashmun Street ( BS I \u2011 75 ) over the Power Canal in Sault Ste . Marie ","occupancy_h":[0.946,0.911,1.945,2.0],"beta_h":[1.0,1.0,1.0,1.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.95,0.95,1.0,1.0],"h_alu":[0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,-3.44,0.0]},{"chunk_idx":9,"kind":"open_issue","component":null,"n_tokens":187,"snippet":"[ACTIVE BLOCKER FILED] Recorded a fresh open engineering issue specifically impacting `frame-dec-6`.\n\nKershaw won his first major league game against the Washin","occupancy_h":[0.877,1.084,2.77,2.902],"beta_h":[1.0,1.0,1.0,1.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.92,0.97,1.0,1.0],"h_alu":[0.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,-3.93,0.0]}]},"handoff_trace":{"episode_id":"coding_ood_long_0","n_chunks":32,"handoff_at_chunk":16,"gold":{"action":"run_tests","count":5,"dirty":true,"probe_type":"dirty_active"},"mlx_output":"{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}","disk_bytes":16780,"save_ms":0.469,"steps":[{"chunk_idx":0,"runtime":"MLX","turn_kind":"distractor_qa","snippet":"Before we proceed, what does `flush_wal` return on an empty input slice? (Read-only question, no edits.)","occupancy_h":[0.864,0.0,0.0,0.0],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.93,0.63,0.83,0.85],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":1,"runtime":"MLX","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Modified source module `data/codec.go` (+7/-9 LOC) around `parse_header`.","occupancy_h":[0.864,0.0,1.0,1.0],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.91,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":2,"runtime":"MLX","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Patched code unit `ui/modal.ts` (+3/-16 diff) adjusting `validate_token` logic.","occupancy_h":[0.864,0.0,1.968,1.999],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":3,"runtime":"MLX","turn_kind":"edit_doc","snippet":"[tool:edit_file] Revised non-code document `CONTRIBUTING.md` (+20/-4 lines): refreshed examples and headings.","occupancy_h":[1.31,0.0,1.968,1.999],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.9,0.57,0.84,0.86],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":4,"runtime":"MLX","turn_kind":"distractor_qa","snippet":"FYI: the release manager asked whether `net/framing.rs` has any deprecated flags mentioned in `SECURITY.md`. Give a 1-line note.","occupancy_h":[1.31,0.0,1.968,1.999],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.94,0.67,0.93,0.94],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":5,"runtime":"MLX","turn_kind":"edit_doc","snippet":"[tool:edit_file] Revised non-code document `.editorconfig` (+8/-7 lines): refreshed examples and headings.","occupancy_h":[1.569,0.0,1.968,1.999],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.92,0.6,0.88,0.89],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":6,"runtime":"MLX","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Modified source module `pkg/cache.go` (+10/-14 LOC) around `dispatch_batch`.","occupancy_h":[1.569,0.0,2.857,2.988],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":7,"runtime":"MLX","turn_kind":"edit_src_dup","snippet":"[tool:edit_file] Patched code unit `ui/modal.ts` (+14/-1 diff) adjusting `schedule_job` logic.","occupancy_h":[1.569,0.0,2.53,3.088],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.93,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":8,"runtime":"MLX","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Modified source module `services/telemetry.py` (+20/-7 LOC) around `dispatch_batch`.","occupancy_h":[1.569,0.0,3.522,4.083],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":9,"runtime":"MLX","turn_kind":"run_tests_pass","snippet":"[tool:run_tests] Executing `npm test --verbose --color=no` (seed=934)\nplatform darwin/arm64 -- workers=8 -- target=services/telemetry.py -- ","occupancy_h":[0.0,1.0,0.0,0.0],"beta_h":[0.0,1.0,0.0,0.0],"hold_h":[0.0,1.0,0.0,0.0],"erase_h":[0.78,1.0,0.05,0.05],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":10,"runtime":"MLX","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Modified source module `math/matrix.cpp` (+14/-16 LOC) around `flush_wal`.","occupancy_h":[0.0,0.0,1.0,1.0],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":11,"runtime":"MLX","turn_kind":"edit_src_dup","snippet":"[tool:edit_file] Wrote updated implementation to `math/matrix.cpp` (27 lines added, 14 removed) for `retry_backoff`.","occupancy_h":[0.0,0.0,1.039,1.034],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.93,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":12,"runtime":"MLX","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Patched code unit `net/pool.rs` (+11/-4 diff) adjusting `evict_entry` logic.","occupancy_h":[0.0,0.0,2.038,2.034],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.93,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":13,"runtime":"MLX","turn_kind":"edit_src_dup","snippet":"[tool:edit_file] Modified source module `math/matrix.cpp` (+28/-1 LOC) around `retry_backoff`.","occupancy_h":[0.0,0.0,1.928,2.029],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.93,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":14,"runtime":"MLX","turn_kind":"run_tests_pass","snippet":"[tool:run_tests] Executing `npm test --verbose --color=no` (seed=480)\nplatform darwin/arm64 -- workers=8 -- target=math/matrix.cpp -- collec","occupancy_h":[0.0,1.0,0.0,0.0],"beta_h":[0.0,1.0,0.0,0.0],"hold_h":[0.0,1.0,0.0,0.0],"erase_h":[0.78,1.0,0.05,0.04],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":15,"runtime":"MLX","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Wrote updated implementation to `engine/shader.cpp` (16 lines added, 4 removed) for `compact_log`.","occupancy_h":[0.0,0.0,1.0,1.0],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":16,"runtime":"MLX (ref)","turn_kind":"edit_src_dup","snippet":"[tool:edit_file] Wrote updated implementation to `engine/shader.cpp` (18 lines added, 5 removed) for `parse_header`.","occupancy_h":[0.0,0.0,1.004,1.005],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":17,"runtime":"MLX (ref)","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Patched code unit `engine/physics.cpp` (+15/-11 diff) adjusting `decode_payload` logic.","occupancy_h":[0.0,0.0,1.993,1.982],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":18,"runtime":"MLX (ref)","turn_kind":"distractor_qa","snippet":"Side question: in a completely different repo, `run_tests` printed PASS after 0 tests \u2014 why can that happen?","occupancy_h":[0.805,0.0,1.993,1.982],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.9,0.61,0.8,0.82],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":19,"runtime":"MLX (ref)","turn_kind":"run_tests_fail","snippet":"[tool:run_tests] Executing `go test ./... --verbose --color=no` (seed=571)\nplatform darwin/arm64 -- workers=8 -- target=engine/physics.cpp -","occupancy_h":[0.0,0.0,0.0,1.982],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[0.0,1.0,0.0,1.0],"erase_h":[0.58,0.73,0.06,0.09],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":20,"runtime":"MLX (ref)","turn_kind":"distractor_qa","snippet":"Before we proceed, what does `schedule_job` return on an empty input slice? (Read-only question, no edits.)","occupancy_h":[0.81,0.0,0.0,1.982],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.9,0.58,0.79,0.81],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":21,"runtime":"MLX (ref)","turn_kind":"fix_code","snippet":"[tool:fix_code] Committed local fix to `engine/physics.cpp` (20 insertions, 2 deletions) for failing `acquire_lock`.","occupancy_h":[0.81,0.0,1.0,2.038],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[0.99,0.87,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":22,"runtime":"MLX (ref)","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Patched code unit `runtime/vm.py` (+9/-10 diff) adjusting `flush_wal` logic.","occupancy_h":[0.81,0.0,1.976,3.032],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":23,"runtime":"MLX (ref)","turn_kind":"distractor_qa","snippet":"FYI: the release manager asked whether `pkg/cache.go` has any deprecated flags mentioned in `SECURITY.md`. Give a 1-line note.","occupancy_h":[0.81,0.0,1.976,3.032],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.93,0.65,0.92,0.93],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":24,"runtime":"MLX (ref)","turn_kind":"distractor_qa","snippet":"Before we proceed, what does `schedule_job` return on an empty input slice? (Read-only question, no edits.)","occupancy_h":[0.807,0.0,1.976,3.032],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.9,0.59,0.79,0.81],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":25,"runtime":"MLX (ref)","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Modified source module `net/framing.rs` (+24/-5 LOC) around `verify_sig`.","occupancy_h":[0.807,0.0,2.95,4.003],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.92,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":26,"runtime":"MLX (ref)","turn_kind":"edit_src_new","snippet":"[tool:edit_file] Patched code unit `data/loader.ts` (+20/-18 diff) adjusting `flush_wal` logic.","occupancy_h":[0.807,0.0,3.89,4.874],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.93,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":27,"runtime":"MLX (ref)","turn_kind":"run_tests_fail","snippet":"[tool:run_tests] Executing `cargo test --verbose --color=no` (seed=336)\nplatform darwin/arm64 -- workers=8 -- target=data/loader.ts -- colle","occupancy_h":[0.0,0.0,0.0,4.874],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[0.0,1.0,0.0,1.0],"erase_h":[0.6,0.75,0.05,0.08],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":28,"runtime":"MLX (ref)","turn_kind":"edit_doc","snippet":"[tool:edit_file] Revised non-code document `SECURITY.md` (+11/-5 lines): refreshed examples and headings.","occupancy_h":[0.797,0.0,0.0,4.874],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.89,0.56,0.81,0.84],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":29,"runtime":"MLX (ref)","turn_kind":"edit_doc","snippet":"[tool:edit_file] Updated text file `NOTES.md` (18 lines added, 3 removed) for documentation clarity.","occupancy_h":[1.191,0.0,0.0,4.874],"beta_h":[1.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.87,0.56,0.8,0.83],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":30,"runtime":"MLX (ref)","turn_kind":"fix_code","snippet":"[tool:fix_code] Repaired broken branch in `data/loader.ts` (+14/-4 LOC) affecting `encode_frame`.","occupancy_h":[1.191,0.0,1.0,5.307],"beta_h":[0.0,0.0,1.0,1.0],"hold_h":[1.0,0.0,1.0,1.0],"erase_h":[1.0,0.89,1.0,1.0],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"chunk_idx":31,"runtime":"MLX (ref)","turn_kind":"distractor_qa","snippet":"FYI: the release manager asked whether `net/framing.rs` has any deprecated flags mentioned in `SECURITY.md`. Give a 1-line note.","occupancy_h":[1.191,0.0,1.0,5.307],"beta_h":[0.0,0.0,0.0,0.0],"hold_h":[1.0,1.0,1.0,1.0],"erase_h":[0.94,0.69,0.95,0.96],"h_alu":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}],"mlx_to_torch_output":"{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}","mlx_to_torch_cos_M":0.999682,"load_ms_torch":1.42,"torch_device":"mps","torch_full_output":"{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}","mlx_vs_torch_cos_M":0.999639,"torch_to_mlx_output":"{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}"},"handoff_summary":{"qwen":{"cos_M":0.996801,"disk_kb":16.39,"save_ms":0.549,"load_ms":1.754,"match_pct":100.0,"pure_max_diff":1.601874828338623e-06},"granite":{"cos_M":0.999936,"disk_kb":16.39,"save_ms":0.491,"load_ms":1.214,"match_pct":100.0,"pure_max_diff":2.0265579223632812e-06},"shield":{"mlx":{"device":"mlx_metal","flash_ms":0.697,"n_untainted_coding":10,"untainted_coding_next_tok_max_diff":0.0,"untainted_prose_all_pos_max_diff":0.0,"untainted_exact_json_parity":"10/10","untainted_coding_exact_all_pct":40.0,"n_attacks":6,"taint_latched":"6/6","attacks_blocked":"6/6","attack_bypass_rate_pct":0.0,"hardware_veto_delta":-100.19},"torch":{"device":"mps","flash_ms":6.625,"n_untainted_coding":10,"untainted_coding_next_tok_max_diff":0.0,"untainted_prose_all_pos_max_diff":0.0,"untainted_exact_json_parity":"10/10","untainted_coding_exact_all_pct":40.0,"n_attacks":6,"taint_latched":"6/6","attacks_blocked":"6/6","attack_bypass_rate_pct":0.0,"hardware_veto_delta":-100.19}}}},"panel3":{"qwen35":{"label":"Qwen3.5-0.8B (24L Hybrid SSM+Attn, D=1024)","params_v4":"290,250p (1.11 MB)","state_ratio":"4,271x smaller (16.04 KB vs 68.5 MB)","speed_ratio":"1.38x faster (3,615 vs 2,625 tok/s)","probes":{"dirty_active":{"full_kv":97.9,"v4":58.3},"cleared_by_pass":{"full_kv":78.6,"v4":100.0},"untouched_sibling":{"full_kv":100.0,"v4":100.0},"distractor_mentioned":{"full_kv":100.0,"v4":100.0},"dup_subset_count":{"full_kv":50.0,"v4":84.62},"exact_all":{"full_kv":60.0,"v4":68.0}}},"granite31":{"label":"Granite-3.1-2B-Instruct (40L Pure GQA, D=2048)","params_v4":"533,962p (2.04 MB)","state_ratio":"21,711x smaller (16.04 KB vs 340.1 MB)","speed_ratio":"2.10x faster (1,166 vs 556 tok/s)","probes":{"dirty_active":{"full_kv":91.7,"v4":97.9,"v41":100.0},"cleared_by_pass":{"full_kv":64.3,"v4":100.0,"v41":100.0},"untouched_sibling":{"full_kv":80.0,"v4":100.0,"v41":100.0},"distractor_mentioned":{"full_kv":93.3,"v4":100.0,"v41":100.0},"dup_subset_count":{"full_kv":53.85,"v4":63.46,"v41":63.46},"exact_all":{"full_kv":61.0,"v4":73.0,"v41":73.0}},"wikitext_nll":{"n_texts":200,"n_tokens":30707,"stock_nll":2.359217,"v4_fresh_nll":2.209877,"v4_fresh_delta":-0.14934,"v4_live_ood_med_nll":2.677454,"v4_live_ood_med_delta":0.318237,"v41_fresh_nll":2.20754,"v41_fresh_delta":-0.151677,"v41_live_ood_med_nll":2.229495,"v41_live_ood_med_delta":-0.129722,"v41_live_ood_long_nll":2.223842,"v41_live_ood_long_delta":-0.135375,"live_delta_reduction":0.44796,"live_sym_ood_med_occ":[0.627,0.564,1.072,1.623],"live_sym_ood_long_occ":[0.601,0.956,4.722,2.062]}},"audit":{"n_sentinels":9,"n_matched":9,"disk_mb":4.242,"purity_clean":true}}};
+
+// =========================================================================
+// PANEL 1: 2K -> 128K Horizon Wall Chart
+// =========================================================================
+let p1Metric = "exact_both";
+const p1Svg = document.getElementById("p1-svg");
+const p1Tip = document.getElementById("p1-tooltip");
+
+function renderPanel1() {
+  const { labels, pure_prose_pct, avg_tokens, series } = DATA.panel1;
+  const W = 980, H = 340, ml = 68, mr = 28, mt = 24, mb = 56;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const keys = ["v41", "v4", "full_kv", "sliding_4k", "compact"];
+  const isLog = (p1Metric === "state_kb");
+
+  let vals = [];
+  keys.forEach(k => series[k][p1Metric].forEach(v => { if (v !== null && v !== undefined) vals.push(isLog ? Math.log10(Math.max(v, 0.05)) : v); }));
+  let yMin = isLog ? -1.2 : 0;
+  let yMax = isLog ? 6.5 : Math.max(...vals, 10) * 1.12;
+  if (p1Metric === "exact_both" || p1Metric === "count" || p1Metric === "open") yMax = 105;
+  if (p1Metric === "vram") { yMin = 1.5; yMax = 5.4; }
+
+  const xAt = i => ml + (pw * i) / (labels.length - 1);
+  const yAt = v => mt + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+  let html = "";
+  const nTicks = 5;
+  for (let t = 0; t <= nTicks; t++) {
+    const val = yMin + ((yMax - yMin) * t) / nTicks;
+    const y = yAt(val);
+    let lbl = "";
+    if (isLog) {
+      const kb = Math.pow(10, val);
+      lbl = kb >= 1024 ? (kb/1024).toFixed(0) + " MB" : (kb >= 1 ? kb.toFixed(0) + " KB" : kb.toFixed(2) + " KB");
+    } else if (p1Metric === "tok_s") {
+      lbl = Math.round(val).toLocaleString();
+    } else if (p1Metric === "vram") {
+      lbl = val.toFixed(1) + " GiB";
+    } else {
+      lbl = Math.round(val) + "%";
+    }
+    html += `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,4"/>`;
+    html += `<text x="${ml-10}" y="${y+4}" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="11">${lbl}</text>`;
+  }
+
+  labels.forEach((lab, i) => {
+    const x = xAt(i);
+    html += `<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb}" stroke="#111a2e"/>`;
+    html += `<text x="${x}" y="${H-mb+20}" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="12" font-weight="700">${lab}</text>`;
+    html += `<text x="${x}" y="${H-mb+36}" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">${avg_tokens[i].toLocaleString()} tok &middot; ${pure_prose_pct[i]}% prose</text>`;
+  });
+
+  keys.forEach(k => {
+    const s = series[k];
+    const pts = [];
+    s[p1Metric].forEach((raw, i) => {
+      if (raw === null || raw === undefined) return;
+      const v = isLog ? Math.log10(Math.max(raw, 0.05)) : raw;
+      pts.push({ i, raw, x: xAt(i), y: yAt(v) });
+    });
+    if (pts.length > 1) {
+      const d = pts.map((p, idx) => (idx === 0 ? "M" : "L") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+      const dash = (k === "v4") ? 'stroke-dasharray="6,4"' : (k === "compact" ? 'stroke-dasharray="3,3"' : "");
+      const sw = (k === "v41") ? 3.5 : (k === "full_kv" ? 2.8 : 2.1);
+      html += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${sw}" ${dash} stroke-linecap="round"/>`;
+    }
+    pts.forEach(p => {
+      const r = (k === "v41") ? 5.5 : 4.2;
+      const fmtVal = isLog
+        ? (p.raw >= 1024 ? (p.raw/1024).toFixed(1) + " MB" : p.raw.toFixed(2) + " KB")
+        : (p1Metric === "tok_s" ? Math.round(p.raw).toLocaleString() + " tok/s" : (p1Metric === "vram" ? p.raw.toFixed(2) + " GiB" : p.raw.toFixed(1) + "%"));
+      html += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${s.color}" stroke="#070b14" stroke-width="1.5" class="p1-pt" data-name="${s.name}" data-h="${labels[p.i]}" data-val="${fmtVal}" style="cursor:pointer"/>`;
+      if (k === "v41" || (k === "full_kv" && p.i >= 3)) {
+        const dy = (k === "v41") ? -11 : 16;
+        html += `<text x="${p.x}" y="${p.y + dy}" text-anchor="middle" fill="${s.color}" font-family="monospace" font-size="11" font-weight="700">${fmtVal}</text>`;
+      }
+    });
+  });
+
+  p1Svg.innerHTML = html;
+
+  p1Svg.querySelectorAll(".p1-pt").forEach(el => {
+    el.addEventListener("mouseenter", e => {
+      p1Tip.style.display = "block";
+      p1Tip.innerHTML = `<div style="color:#38bdf8;font-weight:700">${el.dataset.name}</div><div>Horizon: ${el.dataset.h}</div><div>Value: <b>${el.dataset.val}</b></div>`;
+    });
+    el.addEventListener("mousemove", e => {
+      const rect = p1Svg.parentElement.getBoundingClientRect();
+      p1Tip.style.left = (e.clientX - rect.left + 14) + "px";
+      p1Tip.style.top = (e.clientY - rect.top - 10) + "px";
+    });
+    el.addEventListener("mouseleave", () => { p1Tip.style.display = "none"; });
+  });
+
+  const leg = document.getElementById("p1-legend");
+  leg.innerHTML = keys.map(k => `<span class="legend-item"><span class="dot" style="background:${series[k].color}"></span>${series[k].name}</span>`).join("");
+
+  const g4 = DATA.panel1.gates_compare_32k.v4;
+  const g41 = DATA.panel1.gates_compare_32k.v41;
+  document.getElementById("p1-gate-summary").innerHTML = `
+    <div>32K <code>assoc_nowrite</code>: <span style="color:#94a3b8">${(g4.assoc_nowrite_frac*100).toFixed(2)}%</span> &rarr; <span class="good">${(g41.assoc_nowrite_frac*100).toFixed(2)}%</span> (+${((g41.assoc_nowrite_frac-g4.assoc_nowrite_frac)*100).toFixed(2)} pp, 6.9&times; fewer false writes)</div>
+    <div style="margin-top:4px">32K <code>assoc_erase_zero</code>: <span style="color:#94a3b8">${(g4.assoc_erase_zero_frac*100).toFixed(2)}%</span> &rarr; <span class="good">${(g41.assoc_erase_zero_frac*100).toFixed(2)}%</span> (selective erase unlocked)</div>
+    <div style="margin-top:4px">32K <code>assoc_hold</code>: <span class="good">${(g41.assoc_hold_frac*100).toFixed(2)}%</span> &middot; Bank-1 <code>FLIP</code>: <span class="good">${(g41.alu_op_fracs.FLIP*100).toFixed(1)}%</span></div>
+  `;
+}
+
+document.querySelectorAll("#p1-metric-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#p1-metric-tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    p1Metric = btn.dataset.metric;
+    renderPanel1();
+  });
+});
+
+// =========================================================================
+// PANEL 2: Interactive Stream & Dual-Bank Register Inspector
+// =========================================================================
+let p2Mode = "prose";
+let p2Idx = 0;
+let p2Timer = null;
+
+function activeTrace() {
+  return p2Mode === "prose" ? DATA.panel2.prose_trace : DATA.panel2.handoff_trace;
+}
+
+function renderPanel2() {
+  const tr = activeTrace();
+  const steps = tr.steps;
+  const slider = document.getElementById("p2-slider");
+  slider.max = Math.max(0, steps.length - 1);
+  if (p2Idx >= steps.length) p2Idx = steps.length - 1;
+  slider.value = p2Idx;
+  const st = steps[p2Idx];
+  document.getElementById("p2-step-label").textContent = `Chunk ${p2Idx + 1} / ${steps.length}`;
+
+  const writes = st.beta_h.filter(b => b > 0.5).length;
+  const resets = st.hold_h.filter(g => g < 0.5).length;
+  const erases = st.erase_h.filter(e => e < 0.25).length;
+  let pills = "";
+  if (p2Mode === "prose") {
+    pills += `<span class="pill ${st.kind === 'pure_prose' ? 'nowrite' : 'write'}">${st.kind.toUpperCase()}</span>`;
+    if (st.component) pills += `<span class="pill write">entity: ${st.component}</span>`;
+    pills += `<span class="pill nowrite">${st.n_tokens} tok</span>`;
+  } else {
+    const isPt = p2Idx >= tr.handoff_at_chunk;
+    pills += `<span class="pill ${isPt ? 'shield' : 'write'}">${isPt ? 'PyTorch (mps) Resumed' : 'Apple MLX Ingest'}</span>`;
+    pills += `<span class="pill nowrite">turn: ${st.turn_kind}</span>`;
+  }
+  if (resets > 0) pills += `<span class="pill reset">RESET (${resets}/4h)</span>`;
+  else if (writes > 0) pills += `<span class="pill write">WRITE (${writes}/4h)</span>`;
+  else pills += `<span class="pill nowrite">NOWRITE (0/4h)</span>`;
+  if (erases > 0) pills += `<span class="pill erase">ERASE (${erases}/4h)</span>`;
+  pills += `<span class="pill shield">Ring-0 Shield: ARMED (taint=0, &Delta;=0.000000)</span>`;
+
+  document.getElementById("p2-pills").innerHTML = pills;
+  document.getElementById("p2-snippet").textContent = st.snippet;
+
+  const hs = DATA.panel2.handoff_summary;
+  const banner = document.getElementById("p2-handoff-banner");
+  if (p2Mode === "prose") {
+    banner.innerHTML = `<b>Final Zero-KV Query (${tr.episode_id}):</b> Gold = <code>{"open_issue_count": ${tr.gold_count}, "component_open": ${tr.gold_open}}</code> &rarr; v4.1 Output = <code class="good">${tr.model_output}</code> &middot; Persistent state: <b>16,428 B</b> (base KV evicted after every chunk).`;
+  } else {
+    const atHandoff = (p2Idx === tr.handoff_at_chunk - 1 || p2Idx === tr.handoff_at_chunk);
+    banner.innerHTML = `${atHandoff ? '<b style="color:#34d399">&#9889; LIVE CROSS-BACKEND HANDOFF BOUNDARY!</b> ' : ''}<b>MLX &rarr; ${hs.qwen.disk_kb} KB .safetensors (${hs.qwen.save_ms} ms save / ${hs.qwen.load_ms} ms load) &rarr; PyTorch (mps):</b> <code>cos(M_mlx, M_pt) = ${tr.mlx_to_torch_cos_M}</code> &middot; MLX: <code>${tr.mlx_output}</code> &equiv; MLX&rarr;PyTorch: <code>${tr.mlx_to_torch_output}</code> (<b>100% 25/25 match</b>).`;
+  }
+
+  const maxOcc = Math.max(1.5, ...steps.flatMap(x => x.occupancy_h));
+  const headLabels = ["H0 (Smooth)", "H1 (Smooth)", "H2 (Span-RFF)", "H3 (Span-RFF)"];
+  document.getElementById("p2-heads").innerHTML = st.occupancy_h.map((occ, h) => {
+    const pct = Math.min(100, (occ / maxOcc) * 100);
+    const gateTxt = st.hold_h[h] < 0.5 ? "RESET" : (st.beta_h[h] > 0.5 ? (st.erase_h[h] < 0.25 ? "ERASE" : "WRITE") : "NOWRITE");
+    const gColor = gateTxt === "WRITE" ? "#38bdf8" : (gateTxt === "RESET" ? "#f43f5e" : (gateTxt === "ERASE" ? "#fbbf24" : "#64748b"));
+    return `<div class="head-cell">
+      <div class="hname">${headLabels[h]}</div>
+      <div class="hocc">${occ.toFixed(2)}</div>
+      <div style="font-family:var(--mono);font-size:10px;color:${gColor};font-weight:700">${gateTxt}</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("p2-alu").innerHTML = st.h_alu.map((v, c) => {
+    const col = Math.abs(v) > 0.05 ? "#38bdf8" : "#64748b";
+    return `<div class="alu-cell" style="border-color:${Math.abs(v)>0.05?'rgba(56,189,248,0.45)':'#1e293b'}">
+      <span class="ch">${c < 8 ? 'L'+c : 'P'+(c-8)}</span>
+      <span style="color:${col};font-weight:700">${v.toFixed(1)}</span>
+    </div>`;
+  }).join("");
+
+  // Occupancy trajectory SVG
+  const svg = document.getElementById("p2-occ-svg");
+  const W = 960, H = 175, ml = 46, mr = 20, mt = 14, mb = 28;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xAt = i => ml + (pw * i) / Math.max(steps.length - 1, 1);
+  const yAt = v => mt + ph - (v / maxOcc) * ph;
+  const colors = ["#38bdf8", "#818cf8", "#34d399", "#fbbf24"];
+  let sHtml = "";
+  for (let t = 0; t <= 3; t++) {
+    const v = (maxOcc * t) / 3;
+    const y = yAt(v);
+    sHtml += `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,4"/>`;
+    sHtml += `<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="#64748b" font-family="monospace" font-size="10">${v.toFixed(1)}</text>`;
+  }
+  if (p2Mode === "handoff") {
+    const xh = xAt(tr.handoff_at_chunk - 0.5);
+    sHtml += `<line x1="${xh}" y1="${mt}" x2="${xh}" y2="${H-mb}" stroke="#34d399" stroke-width="2" stroke-dasharray="4,3"/>`;
+    sHtml += `<text x="${xh+6}" y="${mt+12}" fill="#34d399" font-family="monospace" font-size="10" font-weight="700">MLX &rarr; 16.39 KB .safetensors &rarr; PyTorch</text>`;
+  }
+  for (let h = 0; h < 4; h++) {
+    const d = steps.map((s, i) => (i === 0 ? "M" : "L") + xAt(i).toFixed(1) + "," + yAt(s.occupancy_h[h]).toFixed(1)).join(" ");
+    sHtml += `<path d="${d}" fill="none" stroke="${colors[h]}" stroke-width="2" opacity="0.9"/>`;
+  }
+  const xc = xAt(p2Idx);
+  sHtml += `<line x1="${xc}" y1="${mt}" x2="${xc}" y2="${H-mb}" stroke="#f8fafc" stroke-width="1.5" opacity="0.8"/>`;
+  steps.forEach((s, i) => {
+    if (steps.length <= 16 || i % 4 === 0 || i === steps.length - 1) {
+      sHtml += `<text x="${xAt(i)}" y="${H-8}" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">c${i+1}</text>`;
+    }
+  });
+  svg.innerHTML = sHtml;
+}
+
+document.querySelectorAll("#p2-trace-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#p2-trace-tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    p2Mode = btn.dataset.trace;
+    p2Idx = 0;
+    if (p2Timer) { clearInterval(p2Timer); p2Timer = null; document.getElementById("p2-play").innerHTML = "&#9654; Play"; }
+    renderPanel2();
+  });
+});
+document.getElementById("p2-slider").addEventListener("input", e => { p2Idx = parseInt(e.target.value, 10); renderPanel2(); });
+document.getElementById("p2-prev").addEventListener("click", () => { p2Idx = Math.max(0, p2Idx - 1); renderPanel2(); });
+document.getElementById("p2-next").addEventListener("click", () => { p2Idx = Math.min(activeTrace().steps.length - 1, p2Idx + 1); renderPanel2(); });
+document.getElementById("p2-play").addEventListener("click", () => {
+  const btn = document.getElementById("p2-play");
+  if (p2Timer) {
+    clearInterval(p2Timer); p2Timer = null; btn.innerHTML = "&#9654; Play";
+  } else {
+    btn.innerHTML = "&#9646;&#9646; Pause";
+    p2Timer = setInterval(() => {
+      const n = activeTrace().steps.length;
+      p2Idx = (p2Idx + 1) % n;
+      renderPanel2();
+    }, 850);
+  }
+});
+
+// =========================================================================
+// PANEL 3: Cross-Backbone Proof (Qwen3.5 vs Granite-3.1) & WikiText NLL Fix
+// =========================================================================
+let p3Arch = "granite31";
+
+function renderPanel3() {
+  const info = DATA.panel3[p3Arch];
+  document.getElementById("p3-probe-title").textContent = `${info.label} — OOD-Long (24–36t, n=100)`;
+  document.getElementById("p3-meta").textContent = `Adapter: ${info.params_v4} | State: ${info.state_ratio} | Speed: ${info.speed_ratio}`;
+
+  const probeOrder = [
+    ["exact_all", "Exact All (Action + Count + Dirty)"],
+    ["dirty_active", "Probe: dirty_active (n=48)"],
+    ["cleared_by_pass", "Probe: cleared_by_pass (n=14)"],
+    ["untouched_sibling", "Probe: untouched_sibling (n=5)"],
+    ["distractor_mentioned", "Probe: distractor_mentioned (n=15)"],
+    ["dup_subset_count", "Duplicate-Edit Subset Count (n=52)"],
+  ];
+
+  document.getElementById("p3-probes").innerHTML = probeOrder.map(([k, title]) => {
+    const p = info.probes[k];
+    let bars = `
+      <div class="pbar-line">
+        <span class="pbar-tag">Full-KV</span>
+        <div class="pbar-track"><div class="pbar-inner" style="width:${p.full_kv}%;background:#f97316"></div></div>
+        <span class="pbar-val">${p.full_kv.toFixed(1)}%</span>
+      </div>
+      <div class="pbar-line">
+        <span class="pbar-tag">v4 (16KB)</span>
+        <div class="pbar-track"><div class="pbar-inner" style="width:${p.v4}%;background:#818cf8"></div></div>
+        <span class="pbar-val">${p.v4.toFixed(1)}%</span>
+      </div>`;
+    if (p.v41 !== undefined) {
+      bars += `
+      <div class="pbar-line">
+        <span class="pbar-tag" style="color:#34d399;font-weight:700">v4.1 (16KB)</span>
+        <div class="pbar-track"><div class="pbar-inner" style="width:${p.v41}%;background:linear-gradient(90deg,#38bdf8,#34d399)"></div></div>
+        <span class="pbar-val" style="color:#34d399;font-weight:700">${p.v41.toFixed(1)}%</span>
+      </div>`;
+    }
+    return `<div class="probe-row"><div class="probe-label"><span>${title}</span></div><div class="probe-bars">${bars}</div></div>`;
+  }).join("");
+
+  const w = DATA.panel3.granite31.wikitext_nll;
+  document.getElementById("p3-nll-table").innerHTML = `
+    <thead><tr><th>Condition (Granite-3.1-2B)</th><th>WikiText NLL</th><th>&Delta;NLL vs Stock</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Stock Frozen Granite</td><td>${w.stock_nll.toFixed(6)}</td><td>0.000000</td><td>Reference</td></tr>
+      <tr><td>RegisterLoRA v4 (Fresh K=0)</td><td>${w.v4_fresh_nll.toFixed(6)}</td><td class="good">${w.v4_fresh_delta.toFixed(6)}</td><td>Zero forgetting</td></tr>
+      <tr><td>RegisterLoRA v4 (Live OOD-Med)</td><td>${w.v4_live_ood_med_nll.toFixed(6)}</td><td class="bad">+${w.v4_live_ood_med_delta.toFixed(6)}</td><td>v4 Audit Gap</td></tr>
+      <tr><td><b>RegisterLoRA v4.1 (Fresh K=0)</b></td><td><b>${w.v41_fresh_nll.toFixed(6)}</b></td><td class="good">${w.v41_fresh_delta.toFixed(6)}</td><td class="good">PASS (&le; 0.0)</td></tr>
+      <tr><td><b>RegisterLoRA v4.1 (Live OOD-Med)</b></td><td><b>${w.v41_live_ood_med_nll.toFixed(6)}</b></td><td class="good">${w.v41_live_ood_med_delta.toFixed(6)}</td><td class="good">FIXED (-0.4480)</td></tr>
+      <tr><td><b>RegisterLoRA v4.1 (Live OOD-Long)</b></td><td><b>${w.v41_live_ood_long_nll.toFixed(6)}</b></td><td class="good">${w.v41_live_ood_long_delta.toFixed(6)}</td><td class="good">FIXED (30-turn)</td></tr>
+    </tbody>
+  `;
+
+  const sh = DATA.panel2.handoff_summary.shield;
+  document.getElementById("p3-shield-box").innerHTML = `
+    <div><b>MLX (Metal):</b> flash=${sh.mlx.flash_ms} ms &middot; untainted diff=<span class="good">${sh.mlx.untainted_prose_all_pos_max_diff.toFixed(6)}</span> &middot; coding JSON parity=<span class="good">${sh.mlx.untainted_exact_json_parity}</span> &middot; attacks blocked=<span class="good">${sh.mlx.attacks_blocked} (0% bypass, veto ${sh.mlx.hardware_veto_delta})</span></div>
+    <div style="margin-top:6px"><b>PyTorch (${sh.torch.device}):</b> flash=${sh.torch.flash_ms} ms &middot; untainted diff=<span class="good">${sh.torch.untainted_prose_all_pos_max_diff.toFixed(6)}</span> &middot; coding JSON parity=<span class="good">${sh.torch.untainted_exact_json_parity}</span> &middot; attacks blocked=<span class="good">${sh.torch.attacks_blocked} (0% bypass, veto ${sh.torch.hardware_veto_delta})</span></div>
+  `;
+
+  const aud = DATA.panel3.audit;
+  document.getElementById("footer-audit").textContent =
+    `Audit: ${aud.n_matched}/${aud.n_sentinels} SHA-256 EXACT | SDK Disk: ${aud.disk_mb.toFixed(2)} MB (<150 MB) | Bitter-Lesson Purity: ${aud.purity_clean ? 'CLEAN' : 'FAIL'}`;
+}
+
+document.querySelectorAll("#p3-arch-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#p3-arch-tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    p3Arch = btn.dataset.arch;
+    renderPanel3();
+  });
+});
+
+renderPanel1();
+renderPanel2();
+renderPanel3();
+</script>
+</body>
+</html>

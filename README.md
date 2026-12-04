@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24848746.svg)](https://doi.org/10.5281/zenodo.24848746)
 
-**Author:** Stephen Casella · **[Zenodo Preprint (DOI)](https://doi.org/10.5281/zenodo.24848746)** · **[Read the Paper (PDF)](paper/RegisterLoRA_Casella_arXiv.pdf)** · **[ELI5 Architecture Guide](paper/ELI5_REGISTER_LORA.md)** · **[Interactive 128K Explorer](demo/showcase_128k.html)**
+**Author:** Stephen Casella · **[Zenodo Preprint (DOI)](https://doi.org/10.5281/zenodo.24848746)** · **[Read the Paper (PDF)](paper/RegisterLoRA_Casella_arXiv.pdf)** · **[ELI5 Architecture Guide](paper/ELI5_REGISTER_LORA.md)** · **[Interactive 128K Explorer](https://scasella.github.io/register-lora/)**
 
 ![Horizon Extrapolation and O(1) Working-Memory Footprint](paper/figures/fig1_horizon_wall_128k.svg)
 
