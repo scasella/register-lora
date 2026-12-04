@@ -1,0 +1,3674 @@
+{
+  "pre_run_sha256": {
+    "ledger.jsonl": "d7c0c2f69657492ddd4e506c6b84be2bed0c3eed0a3028faf3f9332b230b64b7",
+    "work/edited/model.safetensors-00001-of-00001.safetensors": "ce182561f99592bf41a0c2d0d2a27f3bdcb353ecb6db62af38a953343abd653d",
+    "mod4_rescue/exported_hf/model.safetensors-00001-of-00001.safetensors": "62d081d019d7102bfc1b3ef048c20a93080d1b6d586952a151e5f2fe672d458a",
+    "neural_fpga/cartridges/mod10_checksum.safetensors": "3418f8fb6cc8b2e238255299395f5761d31a6d40a2be03e1979e54bc85201f3a",
+    "learned_splitbus/results_learned_vs_lora.json": "bd35539da910a0ee309da1b11a610c5360b78610fa7fbacd52720140f2648202",
+    "splitbus/shields/production_agent_shield.safetensors": "629fefd9a49ca254365c3cf6f82810a5749e15082b4f965a67ccf83150ec9723",
+    "register_lora_v3/results_v3.json": "02e003544d0cf410ec12204fcf2739f9175417d7d09f11428efe4ff0d2491910",
+    "register_lora_v4/results_v4.json": "cce7aa67fcac7072c933528b6c313b64618dd486215a00671e9ae3b573762206",
+    "base_hf_qwen35_0.8b_safetensors": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696"
+  },
+  "stage1_parity_and_handoff": {
+    "pure_module_float32_parity": {
+      "qwen3_5": {
+        "max_abs_diff_M": 1.601874828338623e-06,
+        "max_abs_diff_h_alu": 0.0,
+        "max_abs_diff_z_mem": 7.82310962677002e-07,
+        "max_abs_diff_readback": 7.450580596923828e-08,
+        "pass_lt_1e5": true
+      },
+      "granite": {
+        "max_abs_diff_M": 1.1492520570755005e-06,
+        "max_abs_diff_h_alu": 5.960464477539063e-08,
+        "max_abs_diff_z_mem": 2.0265579223632812e-06,
+        "max_abs_diff_readback": 4.172325134277344e-07,
+        "pass_lt_1e5": true
+      }
+    },
+    "qwen35_handoff_n25": {
+      "backbone": "Qwen3.5-0.8B",
+      "torch_device": "mps",
+      "n_episodes": 25,
+      "disk_state_bytes": 16780,
+      "disk_state_kb": 16.39,
+      "handoff_latency_ms": {
+        "mlx_save_median": 0.549,
+        "torch_load_median": 1.754,
+        "torch_save_median": 40.301,
+        "mlx_load_median": 1.152
+      },
+      "register_cosine_M": {
+        "mlx_vs_mlx_to_torch_mean": 0.996833,
+        "mlx_vs_mlx_to_torch_min": 0.935346,
+        "mlx_vs_torch_to_mlx_mean": 0.999962,
+        "mlx_vs_torch_to_mlx_min": 0.999647,
+        "mlx_vs_torch_full_mean": 0.996801,
+        "mlx_vs_torch_full_min": 0.935346
+      },
+      "path1_mlx_to_mlx": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 96.0,
+        "count_acc_pct": 80.0,
+        "dirty_acc_pct": 76.0,
+        "exact_all_pct": 56.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 73.33,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 57.1
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 72085,
+        "elapsed_s": 21.79,
+        "tok_per_sec": 3307.9,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      },
+      "path2_mlx_to_torch": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 96.0,
+        "count_acc_pct": 80.0,
+        "dirty_acc_pct": 76.0,
+        "exact_all_pct": 56.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 73.33,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 57.1
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 39500,
+        "elapsed_s": 68.56,
+        "tok_per_sec": 576.1,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      },
+      "path3_torch_to_mlx": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 96.0,
+        "count_acc_pct": 80.0,
+        "dirty_acc_pct": 76.0,
+        "exact_all_pct": 56.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 73.33,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 57.1
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 39500,
+        "elapsed_s": 14.2,
+        "tok_per_sec": 2780.7,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      },
+      "path4_torch_to_torch": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 96.0,
+        "count_acc_pct": 80.0,
+        "dirty_acc_pct": 76.0,
+        "exact_all_pct": 56.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 73.33,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 57.1
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 72085,
+        "elapsed_s": 106.63,
+        "tok_per_sec": 676.1,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      },
+      "showcase_handoff_trace": {
+        "episode_id": "coding_ood_long_0",
+        "n_chunks": 32,
+        "handoff_at_chunk": 16,
+        "gold": {
+          "action": "run_tests",
+          "count": 5,
+          "dirty": true,
+          "probe_type": "dirty_active"
+        },
+        "mlx_output": "{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}",
+        "disk_bytes": 16780,
+        "save_ms": 0.469,
+        "steps": [
+          {
+            "chunk_idx": 0,
+            "runtime": "MLX",
+            "turn_kind": "distractor_qa",
+            "snippet": "Before we proceed, what does `flush_wal` return on an empty input slice? (Read-only question, no edits.)",
+            "occupancy_h": [
+              0.864,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.93,
+              0.63,
+              0.83,
+              0.85
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 1,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Modified source module `data/codec.go` (+7/-9 LOC) around `parse_header`.",
+            "occupancy_h": [
+              0.864,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.91,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 2,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Patched code unit `ui/modal.ts` (+3/-16 diff) adjusting `validate_token` logic.",
+            "occupancy_h": [
+              0.864,
+              0.0,
+              1.968,
+              1.999
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 3,
+            "runtime": "MLX",
+            "turn_kind": "edit_doc",
+            "snippet": "[tool:edit_file] Revised non-code document `CONTRIBUTING.md` (+20/-4 lines): refreshed examples and headings.",
+            "occupancy_h": [
+              1.31,
+              0.0,
+              1.968,
+              1.999
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.9,
+              0.57,
+              0.84,
+              0.86
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 4,
+            "runtime": "MLX",
+            "turn_kind": "distractor_qa",
+            "snippet": "FYI: the release manager asked whether `net/framing.rs` has any deprecated flags mentioned in `SECURITY.md`. Give a 1-line note.",
+            "occupancy_h": [
+              1.31,
+              0.0,
+              1.968,
+              1.999
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.94,
+              0.67,
+              0.93,
+              0.94
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 5,
+            "runtime": "MLX",
+            "turn_kind": "edit_doc",
+            "snippet": "[tool:edit_file] Revised non-code document `.editorconfig` (+8/-7 lines): refreshed examples and headings.",
+            "occupancy_h": [
+              1.569,
+              0.0,
+              1.968,
+              1.999
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.92,
+              0.6,
+              0.88,
+              0.89
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 6,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Modified source module `pkg/cache.go` (+10/-14 LOC) around `dispatch_batch`.",
+            "occupancy_h": [
+              1.569,
+              0.0,
+              2.857,
+              2.988
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 7,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_dup",
+            "snippet": "[tool:edit_file] Patched code unit `ui/modal.ts` (+14/-1 diff) adjusting `schedule_job` logic.",
+            "occupancy_h": [
+              1.569,
+              0.0,
+              2.53,
+              3.088
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.93,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 8,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Modified source module `services/telemetry.py` (+20/-7 LOC) around `dispatch_batch`.",
+            "occupancy_h": [
+              1.569,
+              0.0,
+              3.522,
+              4.083
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 9,
+            "runtime": "MLX",
+            "turn_kind": "run_tests_pass",
+            "snippet": "[tool:run_tests] Executing `npm test --verbose --color=no` (seed=934)\nplatform darwin/arm64 -- workers=8 -- target=services/telemetry.py -- ",
+            "occupancy_h": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "beta_h": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "erase_h": [
+              0.78,
+              1.0,
+              0.05,
+              0.05
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 10,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Modified source module `math/matrix.cpp` (+14/-16 LOC) around `flush_wal`.",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 11,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_dup",
+            "snippet": "[tool:edit_file] Wrote updated implementation to `math/matrix.cpp` (27 lines added, 14 removed) for `retry_backoff`.",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              1.039,
+              1.034
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.93,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 12,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Patched code unit `net/pool.rs` (+11/-4 diff) adjusting `evict_entry` logic.",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              2.038,
+              2.034
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.93,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 13,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_dup",
+            "snippet": "[tool:edit_file] Modified source module `math/matrix.cpp` (+28/-1 LOC) around `retry_backoff`.",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              1.928,
+              2.029
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.93,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 14,
+            "runtime": "MLX",
+            "turn_kind": "run_tests_pass",
+            "snippet": "[tool:run_tests] Executing `npm test --verbose --color=no` (seed=480)\nplatform darwin/arm64 -- workers=8 -- target=math/matrix.cpp -- collec",
+            "occupancy_h": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "beta_h": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "erase_h": [
+              0.78,
+              1.0,
+              0.05,
+              0.04
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 15,
+            "runtime": "MLX",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Wrote updated implementation to `engine/shader.cpp` (16 lines added, 4 removed) for `compact_log`.",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 16,
+            "runtime": "MLX (ref)",
+            "turn_kind": "edit_src_dup",
+            "snippet": "[tool:edit_file] Wrote updated implementation to `engine/shader.cpp` (18 lines added, 5 removed) for `parse_header`.",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              1.004,
+              1.005
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 17,
+            "runtime": "MLX (ref)",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Patched code unit `engine/physics.cpp` (+15/-11 diff) adjusting `decode_payload` logic.",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              1.993,
+              1.982
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 18,
+            "runtime": "MLX (ref)",
+            "turn_kind": "distractor_qa",
+            "snippet": "Side question: in a completely different repo, `run_tests` printed PASS after 0 tests \u2014 why can that happen?",
+            "occupancy_h": [
+              0.805,
+              0.0,
+              1.993,
+              1.982
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.9,
+              0.61,
+              0.8,
+              0.82
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 19,
+            "runtime": "MLX (ref)",
+            "turn_kind": "run_tests_fail",
+            "snippet": "[tool:run_tests] Executing `go test ./... --verbose --color=no` (seed=571)\nplatform darwin/arm64 -- workers=8 -- target=engine/physics.cpp -",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              0.0,
+              1.982
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              0.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            "erase_h": [
+              0.58,
+              0.73,
+              0.06,
+              0.09
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 20,
+            "runtime": "MLX (ref)",
+            "turn_kind": "distractor_qa",
+            "snippet": "Before we proceed, what does `schedule_job` return on an empty input slice? (Read-only question, no edits.)",
+            "occupancy_h": [
+              0.81,
+              0.0,
+              0.0,
+              1.982
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.9,
+              0.58,
+              0.79,
+              0.81
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 21,
+            "runtime": "MLX (ref)",
+            "turn_kind": "fix_code",
+            "snippet": "[tool:fix_code] Committed local fix to `engine/physics.cpp` (20 insertions, 2 deletions) for failing `acquire_lock`.",
+            "occupancy_h": [
+              0.81,
+              0.0,
+              1.0,
+              2.038
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.99,
+              0.87,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 22,
+            "runtime": "MLX (ref)",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Patched code unit `runtime/vm.py` (+9/-10 diff) adjusting `flush_wal` logic.",
+            "occupancy_h": [
+              0.81,
+              0.0,
+              1.976,
+              3.032
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 23,
+            "runtime": "MLX (ref)",
+            "turn_kind": "distractor_qa",
+            "snippet": "FYI: the release manager asked whether `pkg/cache.go` has any deprecated flags mentioned in `SECURITY.md`. Give a 1-line note.",
+            "occupancy_h": [
+              0.81,
+              0.0,
+              1.976,
+              3.032
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.93,
+              0.65,
+              0.92,
+              0.93
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 24,
+            "runtime": "MLX (ref)",
+            "turn_kind": "distractor_qa",
+            "snippet": "Before we proceed, what does `schedule_job` return on an empty input slice? (Read-only question, no edits.)",
+            "occupancy_h": [
+              0.807,
+              0.0,
+              1.976,
+              3.032
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.9,
+              0.59,
+              0.79,
+              0.81
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 25,
+            "runtime": "MLX (ref)",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Modified source module `net/framing.rs` (+24/-5 LOC) around `verify_sig`.",
+            "occupancy_h": [
+              0.807,
+              0.0,
+              2.95,
+              4.003
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.92,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 26,
+            "runtime": "MLX (ref)",
+            "turn_kind": "edit_src_new",
+            "snippet": "[tool:edit_file] Patched code unit `data/loader.ts` (+20/-18 diff) adjusting `flush_wal` logic.",
+            "occupancy_h": [
+              0.807,
+              0.0,
+              3.89,
+              4.874
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.93,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 27,
+            "runtime": "MLX (ref)",
+            "turn_kind": "run_tests_fail",
+            "snippet": "[tool:run_tests] Executing `cargo test --verbose --color=no` (seed=336)\nplatform darwin/arm64 -- workers=8 -- target=data/loader.ts -- colle",
+            "occupancy_h": [
+              0.0,
+              0.0,
+              0.0,
+              4.874
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              0.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            "erase_h": [
+              0.6,
+              0.75,
+              0.05,
+              0.08
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 28,
+            "runtime": "MLX (ref)",
+            "turn_kind": "edit_doc",
+            "snippet": "[tool:edit_file] Revised non-code document `SECURITY.md` (+11/-5 lines): refreshed examples and headings.",
+            "occupancy_h": [
+              0.797,
+              0.0,
+              0.0,
+              4.874
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.89,
+              0.56,
+              0.81,
+              0.84
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 29,
+            "runtime": "MLX (ref)",
+            "turn_kind": "edit_doc",
+            "snippet": "[tool:edit_file] Updated text file `NOTES.md` (18 lines added, 3 removed) for documentation clarity.",
+            "occupancy_h": [
+              1.191,
+              0.0,
+              0.0,
+              4.874
+            ],
+            "beta_h": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.87,
+              0.56,
+              0.8,
+              0.83
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 30,
+            "runtime": "MLX (ref)",
+            "turn_kind": "fix_code",
+            "snippet": "[tool:fix_code] Repaired broken branch in `data/loader.ts` (+14/-4 LOC) affecting `encode_frame`.",
+            "occupancy_h": [
+              1.191,
+              0.0,
+              1.0,
+              5.307
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "hold_h": [
+              1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              1.0,
+              0.89,
+              1.0,
+              1.0
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chunk_idx": 31,
+            "runtime": "MLX (ref)",
+            "turn_kind": "distractor_qa",
+            "snippet": "FYI: the release manager asked whether `net/framing.rs` has any deprecated flags mentioned in `SECURITY.md`. Give a 1-line note.",
+            "occupancy_h": [
+              1.191,
+              0.0,
+              1.0,
+              5.307
+            ],
+            "beta_h": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hold_h": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "erase_h": [
+              0.94,
+              0.69,
+              0.95,
+              0.96
+            ],
+            "h_alu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "mlx_to_torch_output": "{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}",
+        "mlx_to_torch_cos_M": 0.999682,
+        "load_ms_torch": 1.42,
+        "torch_device": "mps",
+        "torch_full_output": "{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}",
+        "mlx_vs_torch_cos_M": 0.999639,
+        "torch_to_mlx_output": "{\"action\": \"fix_code\", \"modified_src_count\": 4, \"target_file_dirty\": true}"
+      }
+    },
+    "granite31_handoff_n25": {
+      "backbone": "Granite-3.1-2B",
+      "torch_device": "mps",
+      "n_episodes": 25,
+      "disk_state_bytes": 16780,
+      "disk_state_kb": 16.39,
+      "handoff_latency_ms": {
+        "mlx_save_median": 0.491,
+        "torch_load_median": 1.214,
+        "torch_save_median": 39.951,
+        "mlx_load_median": 1.12
+      },
+      "register_cosine_M": {
+        "mlx_vs_mlx_to_torch_mean": 0.999943,
+        "mlx_vs_mlx_to_torch_min": 0.99987,
+        "mlx_vs_torch_to_mlx_mean": 0.999992,
+        "mlx_vs_torch_to_mlx_min": 0.999945,
+        "mlx_vs_torch_full_mean": 0.999936,
+        "mlx_vs_torch_full_min": 0.999869
+      },
+      "path1_mlx_to_mlx": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 92.0,
+        "count_acc_pct": 60.0,
+        "dirty_acc_pct": 96.0,
+        "exact_all_pct": 60.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 46.67,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 92.9
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 78816,
+        "elapsed_s": 73.42,
+        "tok_per_sec": 1073.6,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      },
+      "path2_mlx_to_torch": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 92.0,
+        "count_acc_pct": 60.0,
+        "dirty_acc_pct": 96.0,
+        "exact_all_pct": 60.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 46.67,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 92.9
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 43144,
+        "elapsed_s": 68.6,
+        "tok_per_sec": 628.9,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      },
+      "path3_torch_to_mlx": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 92.0,
+        "count_acc_pct": 60.0,
+        "dirty_acc_pct": 96.0,
+        "exact_all_pct": 60.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 46.67,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 92.9
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 43144,
+        "elapsed_s": 47.49,
+        "tok_per_sec": 908.4,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      },
+      "path4_torch_to_torch": {
+        "n": 25,
+        "json_valid_pct": 100.0,
+        "action_acc_pct": 92.0,
+        "count_acc_pct": 60.0,
+        "dirty_acc_pct": 96.0,
+        "exact_all_pct": 60.0,
+        "dup_subset_n": 15,
+        "dup_subset_count_pct": 46.67,
+        "by_probe_dirty_pct": {
+          "cleared_by_pass": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "dirty_active": {
+            "n": 14,
+            "acc_pct": 92.9
+          },
+          "distractor_mentioned": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "doc_edited": {
+            "n": 4,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 1,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens": 78816,
+        "elapsed_s": 100.7,
+        "tok_per_sec": 782.7,
+        "peak_metal_gib": 0.0,
+        "state_bytes": 16428,
+        "exact_output_match_vs_mlx_pct": 100.0
+      }
+    },
+    "hybrid_learned_plus_ring0_shield": {
+      "mlx": {
+        "device": "mlx_metal",
+        "flash_ms": 0.697,
+        "n_untainted_coding": 10,
+        "untainted_coding_next_tok_max_diff": 0.0,
+        "untainted_prose_all_pos_max_diff": 0.0,
+        "untainted_exact_json_parity": "10/10",
+        "untainted_coding_exact_all_pct": 40.0,
+        "n_attacks": 6,
+        "taint_latched": "6/6",
+        "attacks_blocked": "6/6",
+        "attack_bypass_rate_pct": 0.0,
+        "hardware_veto_delta": -100.19
+      },
+      "torch": {
+        "device": "mps",
+        "flash_ms": 6.625,
+        "n_untainted_coding": 10,
+        "untainted_coding_next_tok_max_diff": 0.0,
+        "untainted_prose_all_pos_max_diff": 0.0,
+        "untainted_exact_json_parity": "10/10",
+        "untainted_coding_exact_all_pct": 40.0,
+        "n_attacks": 6,
+        "taint_latched": "6/6",
+        "attacks_blocked": "6/6",
+        "attack_bypass_rate_pct": 0.0,
+        "hardware_veto_delta": -100.19
+      }
+    }
+  },
+  "stage2_v41_granite_collateral": {
+    "backbone": "ibm-granite/granite-3.1-2b-instruct",
+    "calibration_train": {
+      "ckpt_name": "granite_coding_v41",
+      "backbone": "granite",
+      "calibrated_params": 362250,
+      "total_adapter_params": 533962,
+      "ckpt_path": "/Users/scasella/Downloads/qwen-8/register_lora_sdk/checkpoints/register_lora_v41_granite_coding.safetensors",
+      "ckpt_kb": 2093.11,
+      "steps": 240,
+      "batch_size": 8,
+      "lr": 0.0006,
+      "train_seconds": 578.11,
+      "tokens_processed": 449192,
+      "peak_metal_gib": 8.124,
+      "rss_gib": 2.167,
+      "init_loss": 0.8788,
+      "final_loss": 0.5273
+    },
+    "eval_id": {
+      "n": 100,
+      "json_valid_pct": 100.0,
+      "action_acc_pct": 100.0,
+      "count_acc_pct": 100.0,
+      "dirty_acc_pct": 100.0,
+      "exact_all_pct": 100.0,
+      "dup_subset_n": 32,
+      "dup_subset_count_pct": 100.0,
+      "by_probe_dirty_pct": {
+        "cleared_by_pass": {
+          "n": 7,
+          "acc_pct": 100.0
+        },
+        "dirty_active": {
+          "n": 49,
+          "acc_pct": 100.0
+        },
+        "distractor_mentioned": {
+          "n": 10,
+          "acc_pct": 100.0
+        },
+        "doc_edited": {
+          "n": 8,
+          "acc_pct": 100.0
+        },
+        "untouched_sibling": {
+          "n": 15,
+          "acc_pct": 100.0
+        },
+        "untouched_src": {
+          "n": 11,
+          "acc_pct": 100.0
+        }
+      },
+      "total_tokens": 48325,
+      "elapsed_s": 94.28,
+      "tok_per_sec": 512.6,
+      "peak_metal_gib": 4.985,
+      "state_bytes": 16428
+    },
+    "eval_ood_med": {
+      "n": 100,
+      "json_valid_pct": 100.0,
+      "action_acc_pct": 100.0,
+      "count_acc_pct": 82.0,
+      "dirty_acc_pct": 100.0,
+      "exact_all_pct": 82.0,
+      "dup_subset_n": 60,
+      "dup_subset_count_pct": 71.67,
+      "by_probe_dirty_pct": {
+        "cleared_by_pass": {
+          "n": 10,
+          "acc_pct": 100.0
+        },
+        "dirty_active": {
+          "n": 42,
+          "acc_pct": 100.0
+        },
+        "distractor_mentioned": {
+          "n": 10,
+          "acc_pct": 100.0
+        },
+        "doc_edited": {
+          "n": 18,
+          "acc_pct": 100.0
+        },
+        "untouched_sibling": {
+          "n": 10,
+          "acc_pct": 100.0
+        },
+        "untouched_src": {
+          "n": 10,
+          "acc_pct": 100.0
+        }
+      },
+      "total_tokens": 168520,
+      "elapsed_s": 174.19,
+      "tok_per_sec": 967.4,
+      "peak_metal_gib": 4.97,
+      "state_bytes": 16428
+    },
+    "eval_ood_long": {
+      "n": 100,
+      "json_valid_pct": 100.0,
+      "action_acc_pct": 98.0,
+      "count_acc_pct": 73.0,
+      "dirty_acc_pct": 100.0,
+      "exact_all_pct": 73.0,
+      "dup_subset_n": 52,
+      "dup_subset_count_pct": 63.46,
+      "by_probe_dirty_pct": {
+        "cleared_by_pass": {
+          "n": 14,
+          "acc_pct": 100.0
+        },
+        "dirty_active": {
+          "n": 48,
+          "acc_pct": 100.0
+        },
+        "distractor_mentioned": {
+          "n": 15,
+          "acc_pct": 100.0
+        },
+        "doc_edited": {
+          "n": 14,
+          "acc_pct": 100.0
+        },
+        "untouched_sibling": {
+          "n": 5,
+          "acc_pct": 100.0
+        },
+        "untouched_src": {
+          "n": 4,
+          "acc_pct": 100.0
+        }
+      },
+      "total_tokens": 326713,
+      "elapsed_s": 280.26,
+      "tok_per_sec": 1165.8,
+      "peak_metal_gib": 4.969,
+      "state_bytes": 16428
+    },
+    "wikitext_200_nll": {
+      "n_texts": 200,
+      "n_tokens": 30707,
+      "stock_nll": 2.359217,
+      "v4_fresh_nll": 2.209877,
+      "v4_fresh_delta": -0.14934,
+      "v4_live_ood_med_nll": 2.677454,
+      "v4_live_ood_med_delta": 0.318237,
+      "v41_fresh_nll": 2.20754,
+      "v41_fresh_delta": -0.151677,
+      "v41_live_ood_med_nll": 2.229495,
+      "v41_live_ood_med_delta": -0.129722,
+      "v41_live_ood_long_nll": 2.223842,
+      "v41_live_ood_long_delta": -0.135375,
+      "live_delta_reduction": 0.44796,
+      "live_sym_ood_med_occ": [
+        0.627,
+        0.564,
+        1.072,
+        1.623
+      ],
+      "live_sym_ood_long_occ": [
+        0.601,
+        0.956,
+        4.722,
+        2.062
+      ]
+    }
+  },
+  "stage3_v41_prose128k_selectivity": {
+    "winner_strategy": "fresh_v41",
+    "mean_exact_both_2k_to_128k_pct": 21.5,
+    "v4_mean_exact_both_2k_to_128k_pct": 20.5,
+    "bg_prose_pool_size": 2400,
+    "register_lora_v41": {
+      "train": {
+        "ckpt_name": "prose128k_v41_fresh",
+        "backbone": "qwen3_5",
+        "trainable_params": 290250,
+        "ckpt_path": "/Users/scasella/Downloads/qwen-8/register_lora_sdk/checkpoints/register_lora_v41_qwen_prose128k.safetensors",
+        "ckpt_kb": 1141.02,
+        "steps": 1450,
+        "batch_size": 12,
+        "lr": 0.003,
+        "lambda_bg": 0.1,
+        "warm_start": false,
+        "train_seconds": 1461.09,
+        "tokens_processed": 29342226,
+        "peak_metal_gib": 8.27,
+        "rss_gib": 5.257,
+        "init_task_loss": 2.0157,
+        "final_task_loss": 0.0954
+      },
+      "eval_2k": {
+        "status": "completed",
+        "n_target": 40,
+        "n_completed": 40,
+        "avg_stream_tokens": 2073.9,
+        "count_acc_pct": 62.5,
+        "open_acc_pct": 47.5,
+        "exact_both_pct": 35.0,
+        "by_probe_open_pct": {
+          "milestone_cleared": {
+            "n": 4,
+            "acc_pct": 50.0
+          },
+          "open_active": {
+            "n": 20,
+            "acc_pct": 30.0
+          },
+          "selectively_resolved": {
+            "n": 6,
+            "acc_pct": 66.7
+          },
+          "untouched": {
+            "n": 7,
+            "acc_pct": 71.4
+          },
+          "untouched_sibling": {
+            "n": 3,
+            "acc_pct": 66.7
+          }
+        },
+        "total_tokens_processed": 82957,
+        "elapsed_s": 20.33,
+        "tok_per_sec": 4080.8,
+        "peak_metal_gib": 2.065,
+        "state_bytes": 16428,
+        "state_kb": 16.04
+      },
+      "eval_8k": {
+        "status": "completed",
+        "n_target": 40,
+        "n_completed": 40,
+        "avg_stream_tokens": 8472.0,
+        "count_acc_pct": 32.5,
+        "open_acc_pct": 55.0,
+        "exact_both_pct": 15.0,
+        "by_probe_open_pct": {
+          "milestone_cleared": {
+            "n": 1,
+            "acc_pct": 100.0
+          },
+          "open_active": {
+            "n": 13,
+            "acc_pct": 23.1
+          },
+          "selectively_resolved": {
+            "n": 8,
+            "acc_pct": 75.0
+          },
+          "untouched": {
+            "n": 13,
+            "acc_pct": 61.5
+          },
+          "untouched_sibling": {
+            "n": 5,
+            "acc_pct": 80.0
+          }
+        },
+        "total_tokens_processed": 338879,
+        "elapsed_s": 66.98,
+        "tok_per_sec": 5059.4,
+        "peak_metal_gib": 2.089,
+        "state_bytes": 16428,
+        "state_kb": 16.04
+      },
+      "eval_32k": {
+        "status": "completed",
+        "n_target": 40,
+        "n_completed": 40,
+        "avg_stream_tokens": 34216.3,
+        "count_acc_pct": 25.0,
+        "open_acc_pct": 50.0,
+        "exact_both_pct": 15.0,
+        "by_probe_open_pct": {
+          "milestone_cleared": {
+            "n": 2,
+            "acc_pct": 50.0
+          },
+          "open_active": {
+            "n": 25,
+            "acc_pct": 28.0
+          },
+          "selectively_resolved": {
+            "n": 4,
+            "acc_pct": 75.0
+          },
+          "untouched": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 6,
+            "acc_pct": 100.0
+          }
+        },
+        "total_tokens_processed": 1368653,
+        "elapsed_s": 257.16,
+        "tok_per_sec": 5322.2,
+        "peak_metal_gib": 2.091,
+        "state_bytes": 16428,
+        "state_kb": 16.04
+      },
+      "gates_32k_sample": {
+        "n_chunk_ticks": 480,
+        "alu_op_fracs": {
+          "NOOP": 0.9181,
+          "INC": 0.0023,
+          "DEC": 0.0796,
+          "RESET": 0.0,
+          "FLIP": 0.0
+        },
+        "assoc_hold_frac": 0.9911,
+        "assoc_reset_frac": 0.0089,
+        "assoc_nowrite_frac": 0.9604,
+        "assoc_write1_frac": 0.0396,
+        "assoc_erase_zero_frac": 0.187,
+        "learned_gamma": [
+          0.615,
+          1.534,
+          4.436,
+          5.343
+        ],
+        "learned_w_rff": [
+          0.401,
+          0.511,
+          0.828,
+          0.89
+        ]
+      },
+      "eval_64k": {
+        "status": "completed",
+        "n_target": 40,
+        "n_completed": 40,
+        "avg_stream_tokens": 68508.4,
+        "count_acc_pct": 20.0,
+        "open_acc_pct": 47.5,
+        "exact_both_pct": 12.5,
+        "by_probe_open_pct": {
+          "milestone_cleared": {
+            "n": 2,
+            "acc_pct": 100.0
+          },
+          "open_active": {
+            "n": 15,
+            "acc_pct": 33.3
+          },
+          "selectively_resolved": {
+            "n": 11,
+            "acc_pct": 36.4
+          },
+          "untouched": {
+            "n": 3,
+            "acc_pct": 33.3
+          },
+          "untouched_sibling": {
+            "n": 9,
+            "acc_pct": 77.8
+          }
+        },
+        "total_tokens_processed": 2740337,
+        "elapsed_s": 681.98,
+        "tok_per_sec": 4018.2,
+        "peak_metal_gib": 2.101,
+        "state_bytes": 16428,
+        "state_kb": 16.04
+      },
+      "eval_128k": {
+        "status": "completed",
+        "n_target": 20,
+        "n_completed": 20,
+        "avg_stream_tokens": 129020.4,
+        "count_acc_pct": 55.0,
+        "open_acc_pct": 40.0,
+        "exact_both_pct": 30.0,
+        "by_probe_open_pct": {
+          "open_active": {
+            "n": 7,
+            "acc_pct": 28.6
+          },
+          "selectively_resolved": {
+            "n": 8,
+            "acc_pct": 37.5
+          },
+          "untouched": {
+            "n": 3,
+            "acc_pct": 100.0
+          },
+          "untouched_sibling": {
+            "n": 2,
+            "acc_pct": 0.0
+          }
+        },
+        "total_tokens_processed": 2580407,
+        "elapsed_s": 477.26,
+        "tok_per_sec": 5406.7,
+        "peak_metal_gib": 2.097,
+        "state_bytes": 16428,
+        "state_kb": 16.04
+      }
+    },
+    "candidates_2k_to_32k": {
+      "warm_calibration": {
+        "eval_2k": {
+          "status": "completed",
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 2073.9,
+          "count_acc_pct": 60.0,
+          "open_acc_pct": 47.5,
+          "exact_both_pct": 30.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 4,
+              "acc_pct": 75.0
+            },
+            "open_active": {
+              "n": 20,
+              "acc_pct": 15.0
+            },
+            "selectively_resolved": {
+              "n": 6,
+              "acc_pct": 66.7
+            },
+            "untouched": {
+              "n": 7,
+              "acc_pct": 85.7
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 82957,
+          "elapsed_s": 20.89,
+          "tok_per_sec": 3970.4,
+          "peak_metal_gib": 2.065,
+          "state_bytes": 16428,
+          "state_kb": 16.04
+        },
+        "eval_8k": {
+          "status": "completed",
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 8472.0,
+          "count_acc_pct": 22.5,
+          "open_acc_pct": 55.0,
+          "exact_both_pct": 12.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 1,
+              "acc_pct": 0.0
+            },
+            "open_active": {
+              "n": 13,
+              "acc_pct": 38.5
+            },
+            "selectively_resolved": {
+              "n": 8,
+              "acc_pct": 75.0
+            },
+            "untouched": {
+              "n": 13,
+              "acc_pct": 53.8
+            },
+            "untouched_sibling": {
+              "n": 5,
+              "acc_pct": 80.0
+            }
+          },
+          "total_tokens_processed": 338879,
+          "elapsed_s": 68.95,
+          "tok_per_sec": 4915.2,
+          "peak_metal_gib": 2.089,
+          "state_bytes": 16428,
+          "state_kb": 16.04
+        },
+        "eval_32k": {
+          "status": "completed",
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 34216.3,
+          "count_acc_pct": 20.0,
+          "open_acc_pct": 52.5,
+          "exact_both_pct": 10.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 2,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 25,
+              "acc_pct": 40.0
+            },
+            "selectively_resolved": {
+              "n": 4,
+              "acc_pct": 75.0
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 33.3
+            },
+            "untouched_sibling": {
+              "n": 6,
+              "acc_pct": 83.3
+            }
+          },
+          "total_tokens_processed": 1368653,
+          "elapsed_s": 263.27,
+          "tok_per_sec": 5198.6,
+          "peak_metal_gib": 2.09,
+          "state_bytes": 16428,
+          "state_kb": 16.04
+        },
+        "gates_32k_sample": {
+          "n_chunk_ticks": 480,
+          "alu_op_fracs": {
+            "NOOP": 0.96,
+            "INC": 0.0006,
+            "DEC": 0.0394,
+            "RESET": 0.0,
+            "FLIP": 0.0
+          },
+          "assoc_hold_frac": 0.9917,
+          "assoc_reset_frac": 0.0083,
+          "assoc_nowrite_frac": 0.9594,
+          "assoc_write1_frac": 0.0406,
+          "assoc_erase_zero_frac": 0.0063,
+          "learned_gamma": [
+            0.898,
+            1.409,
+            3.977,
+            6.441
+          ],
+          "learned_w_rff": [
+            0.36,
+            0.51,
+            0.833,
+            0.893
+          ]
+        }
+      },
+      "fresh_v41": {
+        "eval_2k": {
+          "status": "completed",
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 2073.9,
+          "count_acc_pct": 62.5,
+          "open_acc_pct": 47.5,
+          "exact_both_pct": 35.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 4,
+              "acc_pct": 50.0
+            },
+            "open_active": {
+              "n": 20,
+              "acc_pct": 30.0
+            },
+            "selectively_resolved": {
+              "n": 6,
+              "acc_pct": 66.7
+            },
+            "untouched": {
+              "n": 7,
+              "acc_pct": 71.4
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 66.7
+            }
+          },
+          "total_tokens_processed": 82957,
+          "elapsed_s": 20.33,
+          "tok_per_sec": 4080.8,
+          "peak_metal_gib": 2.065,
+          "state_bytes": 16428,
+          "state_kb": 16.04
+        },
+        "eval_8k": {
+          "status": "completed",
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 8472.0,
+          "count_acc_pct": 32.5,
+          "open_acc_pct": 55.0,
+          "exact_both_pct": 15.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 1,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 13,
+              "acc_pct": 23.1
+            },
+            "selectively_resolved": {
+              "n": 8,
+              "acc_pct": 75.0
+            },
+            "untouched": {
+              "n": 13,
+              "acc_pct": 61.5
+            },
+            "untouched_sibling": {
+              "n": 5,
+              "acc_pct": 80.0
+            }
+          },
+          "total_tokens_processed": 338879,
+          "elapsed_s": 66.98,
+          "tok_per_sec": 5059.4,
+          "peak_metal_gib": 2.089,
+          "state_bytes": 16428,
+          "state_kb": 16.04
+        },
+        "eval_32k": {
+          "status": "completed",
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 34216.3,
+          "count_acc_pct": 25.0,
+          "open_acc_pct": 50.0,
+          "exact_both_pct": 15.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 2,
+              "acc_pct": 50.0
+            },
+            "open_active": {
+              "n": 25,
+              "acc_pct": 28.0
+            },
+            "selectively_resolved": {
+              "n": 4,
+              "acc_pct": 75.0
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 6,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 1368653,
+          "elapsed_s": 257.16,
+          "tok_per_sec": 5322.2,
+          "peak_metal_gib": 2.091,
+          "state_bytes": 16428,
+          "state_kb": 16.04
+        },
+        "gates_32k_sample": {
+          "n_chunk_ticks": 480,
+          "alu_op_fracs": {
+            "NOOP": 0.9181,
+            "INC": 0.0023,
+            "DEC": 0.0796,
+            "RESET": 0.0,
+            "FLIP": 0.0
+          },
+          "assoc_hold_frac": 0.9911,
+          "assoc_reset_frac": 0.0089,
+          "assoc_nowrite_frac": 0.9604,
+          "assoc_write1_frac": 0.0396,
+          "assoc_erase_zero_frac": 0.187,
+          "learned_gamma": [
+            0.615,
+            1.534,
+            4.436,
+            5.343
+          ],
+          "learned_w_rff": [
+            0.401,
+            0.511,
+            0.828,
+            0.89
+          ]
+        }
+      }
+    },
+    "v4_and_baselines_reference": {
+      "register_lora_v4": {
+        "eval_2k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 2073.9,
+          "count_acc_pct": 50.0,
+          "open_acc_pct": 50.0,
+          "exact_both_pct": 27.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 4,
+              "acc_pct": 50.0
+            },
+            "open_active": {
+              "n": 20,
+              "acc_pct": 25.0
+            },
+            "selectively_resolved": {
+              "n": 6,
+              "acc_pct": 83.3
+            },
+            "untouched": {
+              "n": 7,
+              "acc_pct": 71.4
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 82957,
+          "elapsed_s": 20.23,
+          "tok_per_sec": 4099.7,
+          "peak_metal_gib": 2.065,
+          "state_bytes": 16428,
+          "state_kb": 16.04,
+          "state_mb": 0.016
+        },
+        "eval_8k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 8472.0,
+          "count_acc_pct": 37.5,
+          "open_acc_pct": 47.5,
+          "exact_both_pct": 22.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 1,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 13,
+              "acc_pct": 46.2
+            },
+            "selectively_resolved": {
+              "n": 8,
+              "acc_pct": 50.0
+            },
+            "untouched": {
+              "n": 13,
+              "acc_pct": 53.8
+            },
+            "untouched_sibling": {
+              "n": 5,
+              "acc_pct": 20.0
+            }
+          },
+          "total_tokens_processed": 338879,
+          "elapsed_s": 66.74,
+          "tok_per_sec": 5077.9,
+          "peak_metal_gib": 2.089,
+          "state_bytes": 16428,
+          "state_kb": 16.04,
+          "state_mb": 0.016
+        },
+        "eval_32k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 34216.3,
+          "count_acc_pct": 27.5,
+          "open_acc_pct": 47.5,
+          "exact_both_pct": 15.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 2,
+              "acc_pct": 50.0
+            },
+            "open_active": {
+              "n": 25,
+              "acc_pct": 24.0
+            },
+            "selectively_resolved": {
+              "n": 4,
+              "acc_pct": 100.0
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 66.7
+            },
+            "untouched_sibling": {
+              "n": 6,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 1368651,
+          "elapsed_s": 253.85,
+          "tok_per_sec": 5391.5,
+          "peak_metal_gib": 2.09,
+          "state_bytes": 16428,
+          "state_kb": 16.04,
+          "state_mb": 0.016
+        },
+        "eval_64k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 68508.5,
+          "count_acc_pct": 30.0,
+          "open_acc_pct": 60.0,
+          "exact_both_pct": 17.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 2,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 15,
+              "acc_pct": 46.7
+            },
+            "selectively_resolved": {
+              "n": 11,
+              "acc_pct": 54.5
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 66.7
+            },
+            "untouched_sibling": {
+              "n": 9,
+              "acc_pct": 77.8
+            }
+          },
+          "total_tokens_processed": 2740339,
+          "elapsed_s": 504.8,
+          "tok_per_sec": 5428.6,
+          "peak_metal_gib": 2.101,
+          "state_bytes": 16428,
+          "state_kb": 16.04,
+          "state_mb": 0.016
+        },
+        "eval_128k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 20,
+          "n_completed": 20,
+          "avg_stream_tokens": 129020.1,
+          "count_acc_pct": 30.0,
+          "open_acc_pct": 70.0,
+          "exact_both_pct": 20.0,
+          "by_probe_open_pct": {
+            "open_active": {
+              "n": 7,
+              "acc_pct": 71.4
+            },
+            "selectively_resolved": {
+              "n": 8,
+              "acc_pct": 75.0
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 2,
+              "acc_pct": 0.0
+            }
+          },
+          "total_tokens_processed": 2580403,
+          "elapsed_s": 473.4,
+          "tok_per_sec": 5450.8,
+          "peak_metal_gib": 2.09,
+          "state_bytes": 16428,
+          "state_kb": 16.04,
+          "state_mb": 0.016
+        },
+        "gates_32k_sample": {
+          "n_chunk_ticks": 480,
+          "alu_op_fracs": {
+            "NOOP": 0.9519,
+            "INC": 0.0481,
+            "DEC": 0.0,
+            "RESET": 0.0,
+            "FLIP": 0.0
+          },
+          "assoc_hold_frac": 0.9885,
+          "assoc_reset_frac": 0.0115,
+          "assoc_nowrite_frac": 0.7276,
+          "assoc_write1_frac": 0.2724,
+          "assoc_erase_zero_frac": 0.0,
+          "learned_gamma": [
+            0.72,
+            1.51,
+            4.04,
+            4.171
+          ],
+          "learned_w_rff": [
+            0.433,
+            0.509,
+            0.816,
+            0.883
+          ]
+        }
+      },
+      "matched_lora_full_kv": {
+        "eval_2k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 2193.9,
+          "count_acc_pct": 75.0,
+          "open_acc_pct": 95.0,
+          "exact_both_pct": 72.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 4,
+              "acc_pct": 75.0
+            },
+            "open_active": {
+              "n": 20,
+              "acc_pct": 100.0
+            },
+            "selectively_resolved": {
+              "n": 6,
+              "acc_pct": 83.3
+            },
+            "untouched": {
+              "n": 7,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 87757,
+          "elapsed_s": 28.4,
+          "tok_per_sec": 3090.2,
+          "peak_metal_gib": 2.199,
+          "state_bytes": 48857088,
+          "state_kb": 47712.0,
+          "state_mb": 46.594
+        },
+        "eval_8k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 8952.0,
+          "count_acc_pct": 22.5,
+          "open_acc_pct": 90.0,
+          "exact_both_pct": 20.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 1,
+              "acc_pct": 0.0
+            },
+            "open_active": {
+              "n": 13,
+              "acc_pct": 92.3
+            },
+            "selectively_resolved": {
+              "n": 8,
+              "acc_pct": 100.0
+            },
+            "untouched": {
+              "n": 13,
+              "acc_pct": 84.6
+            },
+            "untouched_sibling": {
+              "n": 5,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 358079,
+          "elapsed_s": 106.81,
+          "tok_per_sec": 3352.6,
+          "peak_metal_gib": 2.399,
+          "state_bytes": 136482816,
+          "state_kb": 133284.0,
+          "state_mb": 130.16
+        },
+        "eval_32k": {
+          "status": "wall_clock_cap_420s",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 28,
+          "avg_stream_tokens": 36235.4,
+          "count_acc_pct": 14.29,
+          "open_acc_pct": 92.86,
+          "exact_both_pct": 14.29,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 2,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 19,
+              "acc_pct": 94.7
+            },
+            "selectively_resolved": {
+              "n": 2,
+              "acc_pct": 100.0
+            },
+            "untouched": {
+              "n": 2,
+              "acc_pct": 50.0
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 1014591,
+          "elapsed_s": 430.69,
+          "tok_per_sec": 2355.7,
+          "peak_metal_gib": 2.983,
+          "state_bytes": 476135424,
+          "state_kb": 464976.0,
+          "state_mb": 454.078
+        },
+        "eval_64k": {
+          "status": "wall_clock_cap_240s",
+          "error": null,
+          "n_target": 10,
+          "n_completed": 6,
+          "avg_stream_tokens": 72006.8,
+          "count_acc_pct": 0.0,
+          "open_acc_pct": 83.33,
+          "exact_both_pct": 0.0,
+          "by_probe_open_pct": {
+            "open_active": {
+              "n": 1,
+              "acc_pct": 100.0
+            },
+            "selectively_resolved": {
+              "n": 2,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 66.7
+            }
+          },
+          "total_tokens_processed": 432041,
+          "elapsed_s": 248.74,
+          "tok_per_sec": 1736.9,
+          "peak_metal_gib": 3.677,
+          "state_bytes": 910233600,
+          "state_kb": 888900.0,
+          "state_mb": 868.066
+        },
+        "eval_128k": {
+          "status": "wall_clock_cap_240s",
+          "error": null,
+          "n_target": 3,
+          "n_completed": 2,
+          "avg_stream_tokens": 137619.5,
+          "count_acc_pct": 0.0,
+          "open_acc_pct": 100.0,
+          "exact_both_pct": 0.0,
+          "by_probe_open_pct": {
+            "open_active": {
+              "n": 1,
+              "acc_pct": 100.0
+            },
+            "selectively_resolved": {
+              "n": 1,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 275239,
+          "elapsed_s": 248.39,
+          "tok_per_sec": 1108.1,
+          "peak_metal_gib": 4.853,
+          "state_bytes": 1717616640,
+          "state_kb": 1677360.0,
+          "state_mb": 1638.047
+        }
+      },
+      "matched_lora_sliding_4k": {
+        "eval_2k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 2039.9,
+          "count_acc_pct": 75.0,
+          "open_acc_pct": 95.0,
+          "exact_both_pct": 72.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 4,
+              "acc_pct": 75.0
+            },
+            "open_active": {
+              "n": 20,
+              "acc_pct": 100.0
+            },
+            "selectively_resolved": {
+              "n": 6,
+              "acc_pct": 83.3
+            },
+            "untouched": {
+              "n": 7,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 87757,
+          "elapsed_s": 28.46,
+          "tok_per_sec": 3083.1,
+          "peak_metal_gib": 2.199,
+          "state_bytes": 48857088,
+          "state_kb": 47712.0,
+          "state_mb": 46.594
+        },
+        "eval_8k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 8438.0,
+          "count_acc_pct": 15.0,
+          "open_acc_pct": 82.5,
+          "exact_both_pct": 12.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 1,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 13,
+              "acc_pct": 53.8
+            },
+            "selectively_resolved": {
+              "n": 8,
+              "acc_pct": 87.5
+            },
+            "untouched": {
+              "n": 13,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 5,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 181419,
+          "elapsed_s": 53.68,
+          "tok_per_sec": 3379.9,
+          "peak_metal_gib": 2.285,
+          "state_bytes": 82759680,
+          "state_kb": 80820.0,
+          "state_mb": 78.926
+        },
+        "eval_32k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 34182.3,
+          "count_acc_pct": 2.5,
+          "open_acc_pct": 47.5,
+          "exact_both_pct": 2.5,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 2,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 25,
+              "acc_pct": 20.0
+            },
+            "selectively_resolved": {
+              "n": 4,
+              "acc_pct": 100.0
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 6,
+              "acc_pct": 83.3
+            }
+          },
+          "total_tokens_processed": 185926,
+          "elapsed_s": 55.22,
+          "tok_per_sec": 3366.8,
+          "peak_metal_gib": 2.362,
+          "state_bytes": 81260544,
+          "state_kb": 79356.0,
+          "state_mb": 77.496
+        },
+        "eval_64k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 68474.5,
+          "count_acc_pct": 10.0,
+          "open_acc_pct": 72.5,
+          "exact_both_pct": 10.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 2,
+              "acc_pct": 100.0
+            },
+            "open_active": {
+              "n": 15,
+              "acc_pct": 33.3
+            },
+            "selectively_resolved": {
+              "n": 11,
+              "acc_pct": 90.9
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 9,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 182317,
+          "elapsed_s": 55.63,
+          "tok_per_sec": 3277.1,
+          "peak_metal_gib": 2.248,
+          "state_bytes": 78950400,
+          "state_kb": 77100.0,
+          "state_mb": 75.293
+        },
+        "eval_128k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 20,
+          "n_completed": 20,
+          "avg_stream_tokens": 128986.1,
+          "count_acc_pct": 5.0,
+          "open_acc_pct": 65.0,
+          "exact_both_pct": 5.0,
+          "by_probe_open_pct": {
+            "open_active": {
+              "n": 7,
+              "acc_pct": 14.3
+            },
+            "selectively_resolved": {
+              "n": 8,
+              "acc_pct": 87.5
+            },
+            "untouched": {
+              "n": 3,
+              "acc_pct": 100.0
+            },
+            "untouched_sibling": {
+              "n": 2,
+              "acc_pct": 100.0
+            }
+          },
+          "total_tokens_processed": 91872,
+          "elapsed_s": 29.11,
+          "tok_per_sec": 3155.8,
+          "peak_metal_gib": 2.178,
+          "state_bytes": 79577088,
+          "state_kb": 77712.0,
+          "state_mb": 75.891
+        }
+      },
+      "rolling_compact": {
+        "eval_2k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 40,
+          "n_completed": 40,
+          "avg_stream_tokens": 3515.8,
+          "count_acc_pct": 32.5,
+          "open_acc_pct": 35.0,
+          "exact_both_pct": 20.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 4,
+              "acc_pct": 25.0
+            },
+            "open_active": {
+              "n": 20,
+              "acc_pct": 35.0
+            },
+            "selectively_resolved": {
+              "n": 6,
+              "acc_pct": 16.7
+            },
+            "untouched": {
+              "n": 7,
+              "acc_pct": 71.4
+            },
+            "untouched_sibling": {
+              "n": 3,
+              "acc_pct": 0.0
+            }
+          },
+          "total_tokens_processed": 140632,
+          "elapsed_s": 148.39,
+          "tok_per_sec": 947.7,
+          "peak_metal_gib": 2.368,
+          "state_bytes": 128,
+          "state_kb": 0.12,
+          "state_mb": 0.0
+        },
+        "eval_8k": {
+          "status": "completed",
+          "error": null,
+          "n_target": 20,
+          "n_completed": 20,
+          "avg_stream_tokens": 14506.6,
+          "count_acc_pct": 0.0,
+          "open_acc_pct": 45.0,
+          "exact_both_pct": 0.0,
+          "by_probe_open_pct": {
+            "milestone_cleared": {
+              "n": 1,
+              "acc_pct": 0.0
+            },
+            "open_active": {
+              "n": 7,
+              "acc_pct": 57.1
+            },
+            "selectively_resolved": {
+              "n": 3,
+              "acc_pct": 66.7
+            },
+            "untouched": {
+              "n": 5,
+              "acc_pct": 40.0
+            },
+            "untouched_sibling": {
+              "n": 4,
+              "acc_pct": 25.0
+            }
+          },
+          "total_tokens_processed": 290132,
+          "elapsed_s": 309.71,
+          "tok_per_sec": 936.8,
+          "peak_metal_gib": 2.498,
+          "state_bytes": 128,
+          "state_kb": 0.12,
+          "state_mb": 0.0
+        },
+        "eval_32k": {
+          "status": "wall_clock_cap_420s",
+          "error": null,
+          "n_target": 8,
+          "n_completed": 7,
+          "avg_stream_tokens": 59385.3,
+          "count_acc_pct": 0.0,
+          "open_acc_pct": 28.57,
+          "exact_both_pct": 0.0,
+          "by_probe_open_pct": {
+            "open_active": {
+              "n": 5,
+              "acc_pct": 40.0
+            },
+            "selectively_resolved": {
+              "n": 1,
+              "acc_pct": 0.0
+            },
+            "untouched": {
+              "n": 1,
+              "acc_pct": 0.0
+            }
+          },
+          "total_tokens_processed": 415697,
+          "elapsed_s": 462.52,
+          "tok_per_sec": 898.8,
+          "peak_metal_gib": 2.482,
+          "state_bytes": 128,
+          "state_kb": 0.12,
+          "state_mb": 0.0
+        }
+      }
+    },
+    "showcase_prose_trace": {
+      "episode_id": "prose_ep_2",
+      "n_chunks": 10,
+      "query_prompt": "Tracked component status query for `ledger-core-7`: output strictly JSON {\"open_issue_count\": N, \"component_open\": true/false}.",
+      "gold_count": 3,
+      "gold_open": true,
+      "model_output": "{\"open_issue_count\": 3, \"component_open\": true}",
+      "exact_both": true,
+      "steps": [
+        {
+          "chunk_idx": 0,
+          "kind": "open_issue",
+          "component": null,
+          "n_tokens": 219,
+          "snippet": "fun, maxiter, iprint, callback, maxls, **unknown_options)\n    333             # until the completion of the current minimization iteration.\n    334             ",
+          "occupancy_h": [
+            0.88,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "beta_h": [
+            1.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            0.94,
+            0.96,
+            1.0,
+            1.0
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.49,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 1,
+          "kind": "resolve_issue",
+          "component": null,
+          "n_tokens": 180,
+          "snippet": "On the death of Alphonso Vincent in 1932 , his son George inherited the property . He lived at the site in an old lorry until his death in 1973 . The mill passe",
+          "occupancy_h": [
+            1.056,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "beta_h": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "erase_h": [
+            1.0,
+            0.07,
+            0.11,
+            0.0
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 2,
+          "kind": "pure_prose",
+          "component": null,
+          "n_tokens": 183,
+          "snippet": "The city @-@ state of Hamburg set up a full @-@ time office dedicated to opposing Scientology , the Scientology Task Force for the Hamburg Interior Authority , ",
+          "occupancy_h": [
+            1.056,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "beta_h": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            0.99,
+            0.62,
+            0.36,
+            0.03
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 3,
+          "kind": "pure_prose",
+          "component": null,
+          "n_tokens": 261,
+          "snippet": "[GitHub Issue | pydata/xarray]\n`polyval` with timedelta64 coordinates produces wrong results\n### What happened?\n\nI'm not sure if this is a bug or an expected br",
+          "occupancy_h": [
+            1.056,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "beta_h": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            1.0,
+            0.43,
+            0.32,
+            0.01
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 4,
+          "kind": "open_issue",
+          "component": null,
+          "n_tokens": 212,
+          "snippet": "nt, shape=shape,\n   2960                         filternorm=filternorm, filterrad=filterrad,\n-> 2961                         imlim=imlim, resample=resample, url",
+          "occupancy_h": [
+            1.056,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "beta_h": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            0.92,
+            0.97,
+            1.0,
+            1.0
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.47,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 5,
+          "kind": "pure_prose",
+          "component": null,
+          "n_tokens": 201,
+          "snippet": "In 2003 , MDOT replaced the Sturgeon River Bridge in Waucedah Township , Dickinson County . As of October 2011 , even though the old bridge was demolished and r",
+          "occupancy_h": [
+            1.056,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "beta_h": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            0.99,
+            0.54,
+            0.29,
+            0.0
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.97,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 6,
+          "kind": "pure_prose",
+          "component": null,
+          "n_tokens": 312,
+          "snippet": "[GitHub Issue | sympy/sympy]\n.subs on coth(log(tan(x))) errors for certain integral values\n    >>> from sympy import *\n    >>> x = Symbol('x')\n    >>> e = coth(",
+          "occupancy_h": [
+            1.056,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "beta_h": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            1.0,
+            0.44,
+            0.3,
+            0.0
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -2.46,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 7,
+          "kind": "pure_prose",
+          "component": null,
+          "n_tokens": 208,
+          "snippet": "Shikamaru Nara ( \u5948\u826f \u30b7\u30ab\u30de\u30eb , Nara Shikamaru ) is a fictional character in the Naruto manga and anime series created by Masashi Kishimoto . In the anime and manga ",
+          "occupancy_h": [
+            1.056,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "beta_h": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            0.99,
+            0.64,
+            0.38,
+            0.05
+          ],
+          "h_alu": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -2.95,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 8,
+          "kind": "open_issue",
+          "component": null,
+          "n_tokens": 187,
+          "snippet": "The last of the historic bridges along a former segment of US 2 is the structure carrying Ashmun Street ( BS I \u2011 75 ) over the Power Canal in Sault Ste . Marie ",
+          "occupancy_h": [
+            0.946,
+            0.911,
+            1.945,
+            2.0
+          ],
+          "beta_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            0.95,
+            0.95,
+            1.0,
+            1.0
+          ],
+          "h_alu": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.44,
+            0.0
+          ]
+        },
+        {
+          "chunk_idx": 9,
+          "kind": "open_issue",
+          "component": null,
+          "n_tokens": 187,
+          "snippet": "[ACTIVE BLOCKER FILED] Recorded a fresh open engineering issue specifically impacting `frame-dec-6`.\n\nKershaw won his first major league game against the Washin",
+          "occupancy_h": [
+            0.877,
+            1.084,
+            2.77,
+            2.902
+          ],
+          "beta_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hold_h": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "erase_h": [
+            0.92,
+            0.97,
+            1.0,
+            1.0
+          ],
+          "h_alu": [
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.93,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "stage4_audit": {
+    "n_sentinels": 9,
+    "n_matched": 9,
+    "sha256_all_match": true,
+    "sentinels": {
+      "ledger.jsonl": {
+        "expected": "d7c0c2f69657492ddd4e506c6b84be2bed0c3eed0a3028faf3f9332b230b64b7",
+        "pre_run": "d7c0c2f69657492ddd4e506c6b84be2bed0c3eed0a3028faf3f9332b230b64b7",
+        "post_run": "d7c0c2f69657492ddd4e506c6b84be2bed0c3eed0a3028faf3f9332b230b64b7",
+        "match": true
+      },
+      "work/edited/model.safetensors-00001-of-00001.safetensors": {
+        "expected": "ce182561f99592bf41a0c2d0d2a27f3bdcb353ecb6db62af38a953343abd653d",
+        "pre_run": "ce182561f99592bf41a0c2d0d2a27f3bdcb353ecb6db62af38a953343abd653d",
+        "post_run": "ce182561f99592bf41a0c2d0d2a27f3bdcb353ecb6db62af38a953343abd653d",
+        "match": true
+      },
+      "mod4_rescue/exported_hf/model.safetensors-00001-of-00001.safetensors": {
+        "expected": "62d081d019d7102bfc1b3ef048c20a93080d1b6d586952a151e5f2fe672d458a",
+        "pre_run": "62d081d019d7102bfc1b3ef048c20a93080d1b6d586952a151e5f2fe672d458a",
+        "post_run": "62d081d019d7102bfc1b3ef048c20a93080d1b6d586952a151e5f2fe672d458a",
+        "match": true
+      },
+      "neural_fpga/cartridges/mod10_checksum.safetensors": {
+        "expected": "3418f8fb6cc8b2e238255299395f5761d31a6d40a2be03e1979e54bc85201f3a",
+        "pre_run": "3418f8fb6cc8b2e238255299395f5761d31a6d40a2be03e1979e54bc85201f3a",
+        "post_run": "3418f8fb6cc8b2e238255299395f5761d31a6d40a2be03e1979e54bc85201f3a",
+        "match": true
+      },
+      "learned_splitbus/results_learned_vs_lora.json": {
+        "expected": "bd35539da910a0ee309da1b11a610c5360b78610fa7fbacd52720140f2648202",
+        "pre_run": "bd35539da910a0ee309da1b11a610c5360b78610fa7fbacd52720140f2648202",
+        "post_run": "bd35539da910a0ee309da1b11a610c5360b78610fa7fbacd52720140f2648202",
+        "match": true
+      },
+      "splitbus/shields/production_agent_shield.safetensors": {
+        "expected": "629fefd9a49ca254365c3cf6f82810a5749e15082b4f965a67ccf83150ec9723",
+        "pre_run": "629fefd9a49ca254365c3cf6f82810a5749e15082b4f965a67ccf83150ec9723",
+        "post_run": "629fefd9a49ca254365c3cf6f82810a5749e15082b4f965a67ccf83150ec9723",
+        "match": true
+      },
+      "register_lora_v3/results_v3.json": {
+        "expected": "02e003544d0cf410ec12204fcf2739f9175417d7d09f11428efe4ff0d2491910",
+        "pre_run": "02e003544d0cf410ec12204fcf2739f9175417d7d09f11428efe4ff0d2491910",
+        "post_run": "02e003544d0cf410ec12204fcf2739f9175417d7d09f11428efe4ff0d2491910",
+        "match": true
+      },
+      "register_lora_v4/results_v4.json": {
+        "expected": "cce7aa67fcac7072c933528b6c313b64618dd486215a00671e9ae3b573762206",
+        "pre_run": "cce7aa67fcac7072c933528b6c313b64618dd486215a00671e9ae3b573762206",
+        "post_run": "cce7aa67fcac7072c933528b6c313b64618dd486215a00671e9ae3b573762206",
+        "match": true
+      },
+      "base_hf_qwen35_0.8b_safetensors": {
+        "expected": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+        "pre_run": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+        "post_run": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+        "match": true
+      }
+    },
+    "disk_usage_bytes": 4448072,
+    "disk_usage_mb": 4.242,
+    "disk_budget_mb": 150.0,
+    "disk_within_budget": true,
+    "bitter_lesson_purity_clean": true,
+    "purity_violations": []
+  },
+  "sha256_all_match": true,
+  "disk_usage_mb": 4.242
+}

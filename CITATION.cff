@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use RegisterLoRA in your research or engineering systems, please cite the paper below."
+type: software
+title: "RegisterLoRA: Compaction-Proof O(1) Associative-Scalar Working Memory for Frozen LLMs"
+version: 0.4.1
+date-released: "2026-12-04"
+license: Apache-2.0
+repository-code: "https://github.com/scasella/register-lora"
+authors:
+  - family-names: "Casella"
+    given-names: "Stephen"
+preferred-citation:
+  type: article
+  title: "RegisterLoRA: Compaction-Proof O(1) Associative-Scalar Working Memory for Frozen LLMs"
+  authors:
+    - family-names: "Casella"
+      given-names: "Stephen"
+  year: 2026
+  url: "https://github.com/scasella/register-lora"

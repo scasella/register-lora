@@ -1,0 +1,283 @@
+\pdfoutput=1
+\documentclass[10pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={RegisterLoRA: Compaction-Proof O(1) Associative-Scalar Working Memory for Frozen LLMs},
+  pdfauthor={Stephen Casella}
+]{hyperref}
+\emergencystretch=1.5em
+
+\title{\textbf{RegisterLoRA: Compaction-Proof $O(1)$ Associative-Scalar\\Working Memory for Frozen LLMs}}
+\author{
+  \textbf{Stephen Casella} \\[4pt]
+  \small Code, Checkpoints \& Interactive Explorer: \href{https://github.com/scasella/register-lora}{\texttt{https://github.com/scasella/register-lora}}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Long-horizon LLM agents—such as autonomous coding assistants and streaming document analysts—encounter a fundamental \emph{context-compaction wall}: once key-value (KV) caches are evicted at session or chunk boundaries (\texttt{Zero-KV}), parameter-matched \texttt{LoRA}, sliding-window caches, rolling text summaries (\texttt{/compact}), continuous soft-prompt recurrences (\texttt{RMT}), and even native hybrid linear-attention states (\texttt{GatedDeltaNet}) rapidly forget or drift over exact symbolic state. We introduce \textbf{RegisterLoRA}, a lightweight ($0.29\text{M}$--$0.91\text{M}$ trainable parameters), strictly zero-base-mutation sidecar attaching a \textbf{compaction-proof $O(1)$ dual-bank working memory}—a discrete-gated associative Delta-Rule matrix bank (\texttt{AssocDeltaMemory}) paired with a Lyapunov-bounded discrete scalar register bank (\texttt{DiscreteSymALU})—to frozen Transformers and hybrid SSM-Attention backbones via a dynamic unit-$\ell_2$ \texttt{BackboneAdapter} and zero-initialized \texttt{ContextGatedReadBack}. Carried state occupies exactly \textbf{16.04 KiB} ($16{,}428$\,B, set/count mode) or \textbf{32.04 KiB} ($32{,}812$\,B, unit-norm key-value overwrite \& copy mode) independent of stream length, while preserving exact \textbf{0.000000 step-0 logit parity}.
+
+Across three distinct backbone families scaling from $0.8\text{B} \to 2.5\text{B} \to 7.6\text{B}$ parameters (\texttt{Qwen3.5-0.8B}, \texttt{Granite-3.1-2B}, \texttt{Qwen2.5-7B-Instruct}):
+(1)~On out-of-distribution long-horizon Coding Compaction (24--36 turns, unseen identifiers/extensions), 3-seed \texttt{RegisterLoRA} on \texttt{Qwen2.5-7B-Instruct} (16.04\,KiB) achieves \textbf{72.00 $\pm$ 3.61\%} Exact All (\textbf{99.00 $\pm$ 1.00\%} Dirty accuracy), outperforming parameter-matched \texttt{Full-KV LoRA} ($51.00 \pm 4.36\%$, $148.4$\,MiB KV, \textbf{+21.00\,pp}, paired McNemar $p = 1.08 \times 10^{-8}$, $9{,}472\times$ less memory), \texttt{RMT-LoRA} ($8.33 \pm 0.58\%$, $112.0$\,KiB, $p = 7.61 \times 10^{-55}$), and \texttt{Rolling /compact} ($12.5\%$), while improving held-out 200-text \texttt{WikiText-2} NLL under live OOD-Long state (\textbf{live $\Delta\text{NLL} = -0.0389$}, \textbf{fresh $\Delta\text{NLL} = -0.1124$}). On \texttt{Qwen3.5-0.8B} (3 seeds), \texttt{RegisterLoRA} ($62.00 \pm 21.66\%$) outperforms \texttt{Full-KV LoRA} ($52.67 \pm 10.41\%$, $p=0.014$), \texttt{RMT-LoRA} ($13.67 \pm 1.53\%$, $p=3.16 \times 10^{-38}$), and \textbf{Native-SSM Carry} ($18.84$\,MiB retained \texttt{GatedDeltaNet} states with FA KV evicted: $12.33 \pm 0.58\%$, $p = 2.80 \times 10^{-45}$).
+(2)~Trained strictly on short ${\sim}1.2\text{K}$--$2\text{K}$ disjoint \texttt{WikiText-2} streams, \texttt{RegisterLoRA} (32.04\,KiB) extrapolates zero-shot to \textbf{128K tokens} on official \texttt{RMT-team/babilong} \texttt{qa1} (\textbf{82.0\% $\to$ 90.0\% $\to$ 82.0\% $\to$ 68.0\% $\to$ 56.0\%} across $4\text{K}\to 128\text{K}$, $n=50/50$; $+52.5$\,pp vs \texttt{Sliding-4K} $p=7.74 \times 10^{-27}$, $+72.0$\,pp vs \texttt{RMT-LoRA} $p=1.79 \times 10^{-28}$) and multi-hop \texttt{RULER-VT} ($48.0\% \to 30.0\% \to 34.0\% \to 36.0\% \to 14.0\%$; $+27.0$\,pp vs \texttt{Sliding-4K} $p=1.19 \times 10^{-14}$, $+33.3$\,pp vs \texttt{RMT-LoRA} $p=1.04 \times 10^{-11}$), holding flat \textbf{14.63--14.88\,GiB VRAM} and \textbf{2,604--2,695\,tok/s} on a single 24\,GB NVIDIA L4 GPU where 128K \texttt{Full-KV} (\texttt{YaRN}, ${\sim}7.00$\,GiB KV) hits \texttt{CUDA OOM}.
+(3)~Chunk-level 128K telemetry reveals the mechanistic cause: \texttt{RegisterLoRA} executes exact discrete \texttt{NOWRITE} ($\beta=0$) on \textbf{99.07\%} and \texttt{HOLD} ($g=1$) on \textbf{99.85\%} of 1,691 \texttt{PG19} book chunks, whereas \texttt{RMT-LoRA} drifts continuously ($\|\Delta m_t\|/\|m_t\| \approx 0.20$) on every chunk until $\cos(m_t, m_0) \to 0.0070$. Finally, \texttt{SymState} migrates losslessly across \texttt{MLX} $\leftrightarrow$ \texttt{PyTorch} ($\le 2.03 \times 10^{-6}$ fp32 diff, 25/25 exact handoff in $<1.8$\,ms).
+\end{abstract}
+
+\section{Introduction}
+Autonomous LLM agents routinely execute multi-turn coding sessions, tool pipelines, and document streams spanning $32\text{K}$--$128\text{K}$ tokens. Retaining a full attention KV cache over such horizons scales linearly in GPU memory ($7.00$\,GiB per sequence at 128K on \texttt{Qwen2.5-7B-Instruct} in \texttt{bfloat16}, triggering hard \texttt{CUDA OOM} on 24\,GB datacenter GPUs alongside $14.19$\,GiB frozen weights) and degrades attention selectivity as irrelevant prose overwhelms sparse state updates. Deployed agent runtimes therefore compact context periodically—evicting the KV cache and carrying forward rolling summaries (\texttt{/compact}) or a trailing window (\texttt{Sliding-4K}).
+
+Existing compaction-friendly memory mechanisms fail systematically whenever exact symbolic state (unique modified file counts, boolean dirty flags, entity locations, or multi-hop variable assignments) must survive thousands of distractor tokens:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Rolling text compaction (\texttt{/compact})} suffers cumulative paraphrase drift, falling to $12.5\%$ on 3K--4K coding streams on \texttt{Qwen2.5-7B-Instruct} and $0.0\%$ by 8K on real \texttt{SWE-bench} prose.
+  \item \textbf{Sliding-window KV (\texttt{Sliding-4K})} irretrievably drops events older than 4K tokens, collapsing to $8.0\%$ at 128K on \texttt{BABILong qa1} and $0.0\%$ by 32K on \texttt{RULER-VT}~\cite{xiao2024streaming,zhang2023h2o,li2024snapkv}.
+  \item \textbf{Continuous recurrent soft prompts (\texttt{RMT})~\cite{bulatov2022rmt,kuratov2024babilong}} update $M$ continuous vectors on every chunk without an exact discrete write-inhibit gate; every distractor chunk injects perturbation until stored representations wash out ($\cos(m_t, m_0) \to 0.0070$ at 128K).
+  \item \textbf{Native hybrid SSM recurrence (\texttt{GatedDeltaNet}~\cite{yang2025gdn} in \texttt{Qwen3.5})}, even when retaining all $18.84$\,MiB of native linear-attention recurrent and convolution states across chunks while evicting only the 6 full-attention KV caches, drops to $12.33 \pm 0.58\%$ on \texttt{OOD-Long} coding compaction—indistinguishable from \texttt{Zero-KV} ($12.00\%$).
+\end{itemize}
+
+We propose \textbf{RegisterLoRA}, testing the hypothesis that compaction-proof $O(1)$ working memory requires (i)~\emph{exact discrete \texttt{NOWRITE} ($\beta=0$) and \texttt{HOLD} ($g=1$) gating} so distractor prose induces identically zero drift over $1{,}000+$ chunks, and (ii)~\emph{dual-bank geometry} separating high-dimensional associative Delta-Rule matrices (for open-vocabulary deduplication and key-value overwriting) from Lyapunov-bounded discrete scalar registers (for exact counters, flags, and resets). RegisterLoRA requires zero base-weight mutation, uses zero domain keywords or regexes (AST-verified), and achieves exact \texttt{0.000000} step-0 logit parity.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_horizon_wall_128k.pdf}
+  \caption{Horizon extrapolation ($2\text{K} \to 128\text{K}$) and $O(1)$ persistent state scaling across official \texttt{BABILong qa1}, multi-hop \texttt{RULER-VT} (\texttt{Qwen2.5-7B-Instruct}), and real \texttt{SWE-bench + WikiText} prose (\texttt{Qwen3.5-0.8B}). All learned adapters are trained strictly on ${\sim}1.2\text{K}$--$2\text{K}$ token streams.}
+  \label{fig:horizon_wall}
+\end{figure}
+
+\section{Problem Formulation: Compaction-Proof \texorpdfstring{$O(1)$}{O(1)} Working Memory}
+Let a frozen LLM $f_\theta$ ingest a chunk stream $C_1, \dots, C_T$ (total length $L = \sum_t |C_t|$ up to 128K tokens) followed by natural-language queries $Q$. Under \texttt{Zero-KV} compaction, $f_\theta$ runs each chunk $C_t$ with a fresh local attention cache that is discarded at the chunk boundary, carrying forward only a constant-size persistent state $S_t = U_\phi(S_{t-1}, C_t; f_\theta)$ with $\text{bytes}(S_t) = O(1)$ independent of $L$. An effective sidecar must satisfy: (1)~\emph{strict base preservation} ($\theta$ immutable, $0.000000$ step-0 logit diff, live-state collateral $\Delta\text{NLL} \le +0.02$ on unrelated prose); (2)~\emph{horizon-invariant $O(1)$ VRAM and throughput}; (3)~\emph{exact zero-drift rejection} ($S_t = S_{t-1}$ identically on distractor chunks, avoiding exponential $0.99^{1000} \approx 4\times 10^{-5}$ continuous decay); (4)~\emph{open-vocabulary entity deduplication, overwriting, and pointer chaining} without task-specific heuristics; and (5)~\emph{cross-architecture and cross-runtime portability} across \texttt{MLX} and \texttt{PyTorch CUDA}.
+
+\section{RegisterLoRA Architecture and Optimization}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_architecture.pdf}
+  \caption{Compaction-proof dual-bank working memory sidecar with portable \texttt{float32} \texttt{SymState} ($16.04$\,KiB set/count mode or $32.04$\,KiB key-value overwrite \& copy mode).}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Dynamic Unit-\texorpdfstring{$\ell_2$}{L2} \texttt{BackboneAdapter}}
+Frozen LLM families differ sharply in internal activation magnitude: at the 75\%-depth tap layer $L_{\text{tap}} = \lfloor 0.75 N_L \rfloor$, mean residual norms span a \textbf{$58.4\times$ gap} from $\|h_{\text{tap}}\|_2 = 6.34$ (\texttt{Qwen3.5-0.8B}, $D=1024$) to $276.2$ (\texttt{Granite-3.1-2B}, MuP, $D=2048$) and $370.34$ (\texttt{Qwen2.5-7B-Instruct}, $D=3584$). \texttt{BackboneAdapter} eliminates scale sensitivity via parameter-free dynamic per-token unit-$\ell_2$ normalization at both lexical embedding ($L_0$) and semantic tap ($L_{\text{tap}}$) hooks:
+\begin{equation}
+  \tilde{x}_{L_0, i} = \frac{x_{L_0, i}}{\|x_{L_0, i}\|_2 + \epsilon}, \qquad \tilde{x}_{\text{tap}, i} = \frac{h_{L_{\text{tap}}, i}}{\|h_{L_{\text{tap}}, i}\|_2 + \epsilon}.
+\end{equation}
+Readback output injection scales $(\text{rb}_{\text{mid}}, \text{rb}_{\text{final}})$ adapt automatically to backbone residual and logit scaling ($(0.25, 3.0)$ on \texttt{Qwen3.5-0.8B}, $(4.0, 24.0)$ honoring \texttt{logits\_scaling}$=8.0$ on MuP \texttt{Granite-3.1-2B}, and $(6.0, 6.0)$ on \texttt{Qwen2.5-7B-Instruct}).
+
+\subsection{Dual-Bank Working Memory (16.04\,KiB / 32.04\,KiB)}
+A 5-view \texttt{ChunkSemanticPooler} projects $\tilde{x}_{\text{tap}}$ through a bottleneck ($d_{\text{bot}}=24$) and extracts mean, max, min, and two learned salient-token attention summaries into $u_{\text{sem}} \in \mathbb{R}^{120}$. Persistent \texttt{float32} state $S_t = (M_t, h_{\text{alu}, t}, n_t)$ spans two banks:
+
+\paragraph{Bank 2: \texttt{AssocDeltaMemory} ($M_t \in \mathbb{R}^{H \times d_v \times d_k}$, $H=4, d_k=256$).}
+Token attention $\alpha_h(\tilde{x}_{\text{tap}})$ pools lexical $\tilde{x}_{L_0}$ via a \textbf{2-Smooth + 2-Span Multi-Lag Key Pooler}: heads $h \in \{0,1\}$ pool unigram embeddings, while heads $h \in \{2,3\}$ add circular-shifted Hadamard bigrams/trigrams at lags $\delta \in \{1,2,3\}$ to disambiguate multi-token spans (e.g., \texttt{src/router.py} vs \texttt{src/parser.py}, zero-shot key cosine $0.106$ on \texttt{Qwen2.5-7B}). Each pooled unit vector $e_h \in S^{D-1}$ projects via batched \texttt{einsum} through frozen isometric QR ($128\text{d}$ + rank-8 learned delta) and frozen Bochner Random Fourier Features ($128\text{d}$, learned bandwidth $\gamma_h$) into a unit key $k_h \in S^{255}$. Using read-before-write probe $r_{\text{pre}, h} = M_{t-1, h} k_h$, the controller emits discrete STE gates $g_h \in \{0,1\}$ (\texttt{RESET}/\texttt{HOLD}), $\beta_h \in \{0,1,2\}$ (\texttt{NOWRITE}/\texttt{WRITE}/\texttt{ERASE}), and $m_{\text{erase}, h} \in [0,1]$, updating via the Delta Rule:
+\begin{equation}
+  M_{t, h} = g_h M_{t-1, h} + \beta_h \bigl(v_{\text{active}, h} - m_{\text{erase}, h}(g_h M_{t-1, h} k_h)\bigr) k_h^\top.
+\end{equation}
+In \textbf{set/count mode} ($d_v=4$, \texttt{learned\_value\_slots=False}, $16{,}428$\,B $= 16.04$\,KiB), $v_{\text{active}, h} = e_h$ is fixed canonical unit basis, yielding exact idempotent deduplication ($v - M k = 0$) and Frobenius cardinality $\|M_{t, h}\|_F^2 \approx N_{\text{active}}$. In \textbf{KV-overwrite \& copy mode} ($d_v=8$, \texttt{learned\_value\_slots=True}, $32{,}812$\,B $= 32.04$\,KiB), a write-time source-read key head $k_{\text{read}, h}$ retrieves $r_{\text{src}, h} = M_{t-1, h} k_{\text{read}, h}$, combined with zero-initialized value writer $W_v$ and copy gate $c_{\text{copy}, h} = \sigma(w_c^\top h_c)$:
+\begin{equation}
+  v_{\text{active}, h} = \operatorname{normalize}\!\Bigl((1 - c_{\text{copy}, h})(v_{\text{canon}, h} + W_v h_c) + c_{\text{copy}, h}\, r_{\text{src}, h}\Bigr) \in S^{d_v - 1}.
+\end{equation}
+Since $\|v_{\text{active}, h}\|_2 = 1$ holds identically, Frobenius occupancy $\|M_{t, h}\|_F^2 \approx N_{\text{active}}$ is preserved while a single $\beta_h=1$ step cleanly overwrites stale values (\texttt{Mary: kitchen} $\to$ \texttt{garden}) or copies a source slot to a destination key (\texttt{VAR X2 = X1}).
+
+\paragraph{Bank 1: \texttt{DiscreteSymALU} ($h_{\text{alu}, t} \in \mathbb{R}^{10}$, 40\,B).}
+Bank~1 tracks 8 bounded linear scalar registers and 2 periodic phase channels governed by 5 discrete STE opcodes (\texttt{NOOP}, \texttt{INC}, \texttt{DEC}, \texttt{RESET}, \texttt{FLIP}), modulated by a stop-gradient Bank-2 novelty FiLM gate. Bounded clamping ensures Lyapunov stability ($|a_t| \le 1$) over $128\text{K}+$ tokens.
+
+\subsection{Zero-Initialized \texttt{ContextGatedReadBack} \& Step-0 Parity}
+Query readout $z_{\text{mem}}$ concatenates Bank-1 scalars, Bank-2 query reads $M_t q_c$, retrieval norms $\|r\|_2$, and Frobenius occupancies $\|M_t[h]\|_F^2$. At suffix layers $\{75\%, 90\%\}$ plus final layer norm, \texttt{ContextGatedReadBack} passes $[z_{\text{mem}}, \tilde{h}_{\text{ctx}}]$ through a 56-unit \texttt{SymComputeSlot} and injects residual deltas through a strictly zero-initialized $W_{\text{down}} = 0$. All frozen weights $\theta$ remain immutable, yielding exact \texttt{0.000000} step-0 max absolute logit difference on all backbones.
+
+\subsection{Optimization: Overcoming the SQ Barrier \& Live-State Collateral}
+Continuous recurrences trained by naive SGD on discrete state tracking face an optimization saddle analogous to the Statistical-Query (SQ) parity concentration lower bound ($\Omega(\ln(m)/6)$ signal attenuation), collapsing continuous gates to majority-class averages. RegisterLoRA avoids this without domain heuristics through: (1)~a \textbf{5-stage discrete STE homotopy} ($\alpha_{\text{hard}}: 0 \to 1$, $\tau^{-1}: 1 \to 4$) with early raw-CE saddle detection and fast re-initialization; (2)~a \textbf{Bank-2-first curriculum} (\texttt{b2\_first\_frac} $= 0.12$--$0.22$) plus joint hard-CE supervision ($0.60$); (3)~\textbf{unlabeled background-prose \texttt{NOWRITE} invariance} penalizing $\beta_h \neq 0$ and $g_h \neq 1$ on strictly disjoint unlabeled \texttt{WikiText-2} chunks; and (4)~\textbf{surgical readback calibration}, freezing all memory controllers for 160--240 steps on real detached OOD-Long states if live held-out \texttt{WikiText-2} $\Delta\text{NLL} > +0.02$ (reducing \texttt{Qwen2.5-7B} live $\Delta\text{NLL}$ from $+0.0538$ to $-0.0389$ and \texttt{Granite-3.1-2B} live $\Delta\text{NLL}$ from $+0.3182$ to $-0.1354$).
+
+\section{Experiments}
+
+\subsection{Setup, Parameter Parity, and Bitter-Lesson Purity}
+We evaluate across \texttt{Qwen/Qwen3.5-0.8B} (24L hybrid: 18 \texttt{GatedDeltaNet} + 6 Full-Attention), \texttt{Granite-3.1-2B} (40L MuP GQA), and \texttt{Qwen/Qwen2.5-7B-Instruct} (7.6B, 28L GQA, official 128K \texttt{YaRN}~\cite{peng2024yarn} RoPE enabled for \texttt{Full-KV} baselines). Every \texttt{RMT-LoRA} ($M_{\text{mem}}=16$ soft prompts + residual gated \texttt{LayerNorm} + LoRA) and \texttt{MatchedLoRA}~\cite{hu2022lora} baseline matches \texttt{RegisterLoRA} trainable parameters within $\pm 1.5\%$ ($290{,}250$ vs $292{,}897$ / $294{,}464$ on $0.8\text{B}$; $899{,}530$ vs $907{,}297$ / $897{,}024$ on $7.6\text{B}$). Multi-seed tables run 3 independent seeds (\texttt{101, 202, 303}) with 95\% paired bootstrap CIs and two-sided paired McNemar $p$-values over pooled trials ($N=300$). Automated AST verification confirms \textbf{0 Bitter-Lesson violations} (no \texttt{re}, no domain words/entities/extensions) across all neural modules.
+
+\subsection{Multi-Backbone Scaling (\texorpdfstring{$0.8\text{B} \to 2.5\text{B} \to 7.6\text{B}$}{0.8B to 2.5B to 7.6B}) \& Recurrent/SSM Baselines}
+
+\begin{table}[t]
+\centering
+\caption{Coding Compaction \texttt{OOD-Long} (24--36 turns, unseen filenames/extensions) across $0.8\text{B} \to 2.5\text{B} \to 7.6\text{B}$. Entries report 3-seed $\text{mean} \pm \text{std}$ on \texttt{Qwen3.5-0.8B} and \texttt{Qwen2.5-7B-Instruct} (single-seed v4.1 on \texttt{Granite-3.1-2B}). Paired McNemar $p$-values pool $N=300$ episodes.}
+\label{tab:scale_baselines}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Backbone} & \textbf{Method} & \textbf{Params} & \textbf{State (Long)} & \textbf{ID All} & \textbf{Med All} & \textbf{OOD-Long All} & \textbf{Long Dirty} & \textbf{WikiText $\Delta$NLL} \\
+\midrule
+\textbf{Qwen3.5-0.8B} & Stock Zero-KV & 0 & 0\,B & 2.0\% & 2.0\% & 2.0\% & 52.0\% & 0.000 \\
+(24L Hybrid) & MatchedLoRA Zero-KV & 294K & 0\,B & 12.00$\pm$0.00 & 11.00$\pm$0.00 & 12.00$\pm$0.00 & 52.00$\pm$0.00 & --- \\
+  & Native-SSM Carry (18 SSM) & 294K & 18.84\,MiB & 24.00$\pm$4.58 & 13.00$\pm$1.00 & 12.33$\pm$0.58 & 51.67$\pm$0.58 & --- \\
+  & RMT-LoRA ($M=16$) & 293K & 32.0\,KiB & 21.33$\pm$2.08 & 17.00$\pm$2.65 & 13.67$\pm$1.53 & 48.33$\pm$5.51 & --- \\
+  & MatchedLoRA Full-KV & 294K & 33.73\,MiB & 97.67$\pm$1.53 & 71.67$\pm$1.53 & 52.67$\pm$10.41 & 89.67$\pm$5.86 & --- \\
+  & \textbf{RegisterLoRA (Ours)} & \textbf{290K} & \textbf{16.04\,KiB} & \textbf{97.67$\pm$2.08} & 70.00$\pm$21.17 & \textbf{62.00$\pm$21.66}$^\dagger$ & \textbf{95.00$\pm$5.29} & --- \\
+\midrule
+\textbf{Granite-3.1-2B} & MatchedLoRA Zero-KV & 532K & 0\,B & 12.0\% & 11.0\% & 12.0\% & 52.0\% & -0.143 \\
+(40L GQA, MuP) & MatchedLoRA Full-KV & 532K & 340.1\,MiB & 100.0\% & 80.0\% & 61.0\% & 89.0\% & -0.143 \\
+  & \textbf{RegisterLoRA v4.1} & \textbf{534K} & \textbf{16.04\,KiB} & \textbf{100.0\%} & \textbf{82.0\%} & \textbf{73.0\%} & \textbf{100.0\%} & \textbf{-0.152 / -0.135} \\
+\midrule
+\textbf{Qwen2.5-7B} & Stock Zero-KV & 0 & 0\,B & 7.0\% & 8.0\% & 4.0\% & --- & 0.000 (2.492) \\
+(7.6B, 28L GQA) & Stock Rolling \texttt{/compact} & 0 & ${\sim}200$\,B & 24.0\% & 10.0\% & 12.5\% & 72.5\% & 0.000 \\
+  & MatchedLoRA Zero-KV & 897K & 0\,B & 14.00$\pm$6.24 & 13.67$\pm$2.52 & 10.00$\pm$3.61 & 49.33$\pm$1.53 & -0.111 \\
+  & RMT-LoRA ($M=16$) & 907K & 112.0\,KiB & 19.67$\pm$2.89 & 13.00$\pm$0.00 & 8.33$\pm$0.58 & 48.67$\pm$1.15 & --- \\
+  & MatchedLoRA Full-KV & 897K & 148.4\,MiB & 97.33$\pm$1.15 & 65.67$\pm$4.04 & 51.00$\pm$4.36 & 89.33$\pm$2.52 & -0.111 \\
+  & \textbf{RegisterLoRA (Ours)} & \textbf{900K} & \textbf{16.04\,KiB} & \textbf{98.67$\pm$2.31} & \textbf{84.00$\pm$8.72} & \textbf{72.00$\pm$3.61}$^\ddagger$ & \textbf{99.00$\pm$1.00} & \textbf{-0.112 / -0.039} \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+{\footnotesize $^\dagger$0.8B vs Full-KV: $+9.33$\,pp ($p=0.014$); vs RMT: $+48.33$\,pp ($p=3.16\times 10^{-38}$); vs Native-SSM: $+49.67$\,pp ($p=2.80\times 10^{-45}$).
+$^\ddagger$7.6B vs Full-KV: $+21.00$\,pp (95\% CI $[+14.0, +28.0]$, $p=1.08\times 10^{-8}$, $9{,}472\times$ less state); vs RMT: $+63.67$\,pp ($p=7.61\times 10^{-55}$).}
+\end{table}
+
+Table~\ref{tab:scale_baselines} and Figure~\ref{fig:scale} show that scaling to frontier $7.6\text{B}$ \emph{strengthens} RegisterLoRA while collapsing cross-seed variance $6\times$ ($\pm 21.66\% \to \pm 3.61\%$, individual seeds $73\%/75\%/68\%$), lifting \texttt{OOD-Long} Exact All to \textbf{72.00 $\pm$ 3.61\%} (\textbf{99.00 $\pm$ 1.00\%} Dirty) and widening the margin over \texttt{Full-KV LoRA} to \textbf{+21.00\,pp} ($p = 1.08 \times 10^{-8}$) with $9{,}472\times$ less carried state. On \texttt{Qwen3.5-0.8B}, auditing \texttt{DynamicCache} confirms \texttt{Native-SSM Carry} preserves all $18.84$\,MiB across 18 \texttt{GatedDeltaNet} layers while zeroing 6 Full-Attention layers (\texttt{fa\_kv\_bytes} $= 0$), yet still collapses to $12.33 \pm 0.58\%$ on \texttt{OOD-Long} ($1{,}203\times$ larger state than RegisterLoRA, $p=2.80\times 10^{-45}$). On held-out 200-text \texttt{WikiText-2} ($26{,}469$ tokens, Stock NLL $2.4918$), \texttt{Qwen2.5-7B} RegisterLoRA improves NLL both fresh ($-0.1124$) and under active live \texttt{OOD-Long} state ($-0.0389$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_scale_and_baselines.pdf}
+  \caption{Coding Compaction \texttt{OOD-Long} scaling across three frozen backbone families with 3-seed error bars and paired McNemar $p$-values.}
+  \label{fig:scale}
+\end{figure}
+
+\subsection{Public 128K Benchmarks: Official \texttt{BABILong}, \texttt{RULER-VT} \& \texttt{SWE-bench}}
+
+\begin{table}[t]
+\centering
+\caption{Zero-shot horizon scaling ($4\text{K}\to 128\text{K}$) on official \texttt{RMT-team/babilong}~\cite{kuratov2024babilong} (\texttt{qa1}, \texttt{qa7}) and multi-hop \texttt{RULER-VT}~\cite{hsieh2024ruler} on \texttt{Qwen2.5-7B-Instruct} (24\,GB NVIDIA L4), plus \texttt{SWE-bench + WikiText} prose ($2\text{K}\to 128\text{K}$, \texttt{Qwen3.5-0.8B}).}
+\label{tab:128k_benchmarks}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Benchmark} & \textbf{Method} & \textbf{State} & \textbf{4K (2K)} & \textbf{16K (8K)} & \textbf{32K} & \textbf{64K} & \textbf{128K} & \textbf{VRAM (128K)} \\
+\midrule
+\textbf{BABILong \texttt{qa1}} & \textbf{RegisterLoRA (Ours)} & \textbf{32.0\,KiB} & 82.0\% & \textbf{90.0\%} & \textbf{82.0\%} & \textbf{68.0\%} & \textbf{56.0\%} (50/50) & \textbf{14.63\,GiB} \\
+(Entity Overwrite, & MatchedLoRA Full-KV & 215M$\to$OOM & 96.0\% & 80.0\% & 82.0\% & 75.0\% (4/20)$^*$ & \textbf{CUDA OOM} (0/10) & $>21.5$\,GiB \\
+PG19 Books) & Stock 7B Full-KV & 215M$\to$OOM & 92.0\% & 84.0\% & 76.0\% & 66.7\% (3/15)$^*$ & \textbf{CUDA OOM} (0/8) & $>21.5$\,GiB \\
+  & MatchedLoRA Slide-4K & 212\,MiB & 96.0\% & 40.0\% & 20.0\% & 18.0\% & 8.0\% (50/50) & 15.53\,GiB \\
+  & RMT-LoRA ($M=16$) & 112.0\,KiB & 10.0\% & 14.0\% & 14.0\% & 0.0\% (4/25)$^*$ & 0.0\% (2/25)$^*$ & 14.24\,GiB \\
+\midrule
+\textbf{BABILong \texttt{qa7}} & \textbf{RegisterLoRA (Ours)} & \textbf{32.0\,KiB} & 60.0\% & 48.0\% & 44.0\% & 48.0\% & \textbf{46.0\%} (50/50) & \textbf{14.63\,GiB} \\
+(Object Counting, & MatchedLoRA Full-KV & 211M$\to$OOM & 84.0\% & 72.0\% & 68.0\% & 75.0\% (4/20)$^*$ & \textbf{CUDA OOM} (0/10) & $>21.5$\,GiB \\
+PG19 Books) & Stock 7B Full-KV & 208M$\to$OOM & 24.0\% & 20.0\% & 8.0\% & 0.0\% (3/15)$^*$ & \textbf{CUDA OOM} (0/8) & $>21.5$\,GiB \\
+  & MatchedLoRA Slide-4K$^\S$ & 212\,MiB & 84.0\% & 64.0\% & 62.0\% & 54.0\% & 52.0\% (50/50) & 15.53\,GiB \\
+  & RMT-LoRA ($M=16$)$^\S$ & 112.0\,KiB & 54.0\% & 56.0\% & 56.0\% & 75.0\% (4/25)$^*$ & 50.0\% (2/25)$^*$ & 14.24\,GiB \\
+\midrule
+\textbf{RULER-VT} & \textbf{RegisterLoRA (Ours)} & \textbf{32.0\,KiB} & 48.0\% & \textbf{30.0\%} & 34.0\% & 36.0\% & \textbf{14.0\%} (50/50) & \textbf{14.87\,GiB} \\
+(2--4 Hop Chains, & MatchedLoRA Full-KV & 202M$\to$OOM & 52.0\% & 40.0\% & 48.0\% & 40.0\% (5/20)$^*$ & \textbf{CUDA OOM} (0/10) & $>21.5$\,GiB \\
+Unseen Vars) & Stock 7B Full-KV & 203M$\to$OOM & 60.0\% & 24.0\% & 48.0\% & 50.0\% (4/15)$^*$ & \textbf{CUDA OOM} (0/8) & $>21.5$\,GiB \\
+  & MatchedLoRA Slide-4K & 213\,MiB & 52.0\% & 6.0\% & 0.0\% & 0.0\% & 0.0\% (50/50) & 15.53\,GiB \\
+  & RMT-LoRA ($M=16$) & 112.0\,KiB & 2.0\% & 4.0\% & 6.0\% & 0.0\% (5/25)$^*$ & 0.0\% (3/25)$^*$ & 14.25\,GiB \\
+\midrule
+\textbf{SWE-bench Prose} & \textbf{RegisterLoRA v4.1} & \textbf{16.0\,KiB} & 35.0\% & 15.0\% & \textbf{15.0\%} & \textbf{12.5\%} & \textbf{30.0\%} & \textbf{2.10\,GiB} \\
+(0.8B, 2K$\to$128K) & Full-KV LoRA & 1,638\,MiB & \textbf{72.5\%} & \textbf{20.0\%} & 14.3\% & 0.0\% & 0.0\% & 4.85\,GiB \\
+  & Sliding-4K LoRA & 76\,MiB & \textbf{72.5\%} & 12.5\% & 2.5\% & 10.0\% & 5.0\% & 2.18\,GiB \\
+  & Rolling \texttt{/compact} & ${\sim}128$\,B & 20.0\% & 0.0\% & 0.0\% & --- & --- & 2.48\,GiB \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+{\footnotesize $^*$Wall-clock cap (150--200\,s) reached; 128K \texttt{Full-KV} fails with \texttt{CUDA OOM} before finishing 1 example. $^\S$Official \texttt{qa7} has a ${\sim}54$--$56\%$ majority-class floor (\texttt{"one"}/\texttt{"none"}) exploited without state tracking; see text \& \S\ref{sec:limits}.}
+\end{table}
+
+Table~\ref{tab:128k_benchmarks} summarizes zero-shot $4\text{K}\to 128\text{K}$ scaling on \texttt{Qwen2.5-7B-Instruct} (trained exclusively on ${\sim}1.2\text{K}$--$2\text{K}$ disjoint \texttt{WikiText-2} streams). On balanced 6-way \texttt{BABILong qa1}, \texttt{RegisterLoRA} (32.04\,KiB) achieves \textbf{82.0\% $\to$ 90.0\% $\to$ 82.0\% $\to$ 68.0\% $\to$ 56.0\%} ($50/50$ at every horizon, flat $14.63$\,GiB VRAM), outperforming \texttt{Sliding-4K} by \textbf{+52.50\,pp} across 16K--128K ($p = 7.74 \times 10^{-27}$), outperforming \texttt{RMT-LoRA} by \textbf{+72.00\,pp} across 4K--32K ($p = 1.79 \times 10^{-28}$), and beating \texttt{Full-KV LoRA} at 16K ($90.0\%$ vs $80.0\%$, $28{,}828\times$ less state) and 128K ($56.0\%$ vs \texttt{CUDA OOM}). On multi-hop \texttt{RULER-VT} (160 unseen 3-letter identifiers, random chance $6.25\%$), \texttt{RegisterLoRA} scores $48.0\% \to 30.0\% \to 34.0\% \to 36.0\% \to 14.0\%$, beating \texttt{Sliding-4K} by \textbf{+27.00\,pp} ($p = 1.19 \times 10^{-14}$) and \texttt{RMT-LoRA} by \textbf{+33.33\,pp} ($p = 1.04 \times 10^{-11}$) while staying near \texttt{Full-KV} ($52\%/40\%/48\%/40\% \to \text{OOM}$). On \texttt{BABILong qa7}, \texttt{RegisterLoRA} shows zero decay from 16K to 128K ($48\% \to 44\% \to 48\% \to 46\%$, crushing \texttt{Stock 7B Full-KV} $24\% \to 8\% \to 0\% \to \text{OOM}$), while candidly exposing the rank-1 single-chunk write bottleneck on two-actor transfer sentences (\texttt{"A gave X to B"}; \S\ref{sec:limits}).
+
+\subsection{Systems Efficiency \& Cross-Runtime Portability}
+
+\begin{table}[t]
+\centering
+\caption{Hardware systems profile on \texttt{Qwen2.5-7B-Instruct} (24\,GB NVIDIA L4) and cross-runtime \texttt{MLX} $\leftrightarrow$ \texttt{PyTorch} portability.}
+\label{tab:systems}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Systems Metric} & \textbf{Full-KV (YaRN)} & \textbf{RMT-LoRA} & \textbf{RegisterLoRA} \\
+\midrule
+Persistent State @ 128K (7.6B) & 7.00\,GiB & 112.0\,KiB & \textbf{16.04 / 32.04\,KiB} \\
+Peak VRAM (4K $\to$ 64K $\to$ 128K) & 15.5 $\to$ 19.5 $\to$ OOM & 14.24\,GiB & \textbf{14.63\,GiB (flat)} \\
+Throughput @ 64K / 128K & 1,098 / OOM & 1,035 / 1,023\,tok/s & \textbf{2,705 / 2,695\,tok/s} \\
+Parallel Chunk Prefix Batching & No ($O(L^2)$) & No (sequential $L_0$) & \textbf{Yes (frozen $L_0..L_{\text{tap}}$)} \\
+\texttt{MLX} $\leftrightarrow$ \texttt{PyTorch} fp32 Diff & --- & --- & \textbf{$\le 2.03 \times 10^{-6}$} \\
+4-Path Handoff ($n=25$) & --- & --- & \textbf{25/25 (100\%), $<1.8$\,ms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:systems} highlights a decisive systems advantage: because RegisterLoRA's frozen prefix extraction ($L_0..L_{\text{tap}-1}$) is independent of $S_{t-1}$, 16--32 chunks batch concurrently on GPU tensor cores, delivering \textbf{$2.6\times$ higher 128K throughput than \texttt{RMT-LoRA}} ($2{,}695$ vs $1{,}023$\,tok/s) and \textbf{$2.5\times$ higher 64K throughput than \texttt{Full-KV}} ($2{,}705$ vs $1{,}098$\,tok/s) while consuming only $+0.44$\,GiB above frozen weights.
+
+\subsection{Mechanistic Origin: Discrete Selectivity vs. Continuous Drift}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_gate_dynamics.pdf}
+  \caption{Mechanistic comparison across 128K tokens (\texttt{BABILong qa1}, \texttt{Qwen2.5-7B-Instruct}) explaining why discrete gating survives extreme distractor horizons while continuous soft-prompt recurrence washes out.}
+  \label{fig:gates}
+\end{figure}
+
+Figure~\ref{fig:gates} confirms our central mechanistic thesis over $1{,}691$ unseen \texttt{PG19} book chunks (128K tokens): \texttt{RegisterLoRA} triggers exact discrete \texttt{NOWRITE} on \textbf{99.07\%} and \texttt{HOLD} on \textbf{99.85\%} of chunks (bounded occupancy $0.0 \to 7.05$), whereas \texttt{RMT-LoRA} exhibits continuous drift ($\|\Delta m_t\|/\|m_t\| \approx 0.20$ on \texttt{qa1}, $0.14$ on \texttt{RULER-VT}) on every single chunk, collapsing $\cos(m_t, m_0)$ to $0.0070$ (\texttt{qa1}) and $0.0029$ (\texttt{RULER-VT}).
+
+\section{Related Work}
+\textbf{Recurrent Memory Transformers}~\cite{bulatov2022rmt,kuratov2024babilong} propagate $M$ continuous memory tokens across segments; under short-context frozen-LLM adaptation, continuous updates accumulate distractor drift (Fig.~\ref{fig:gates}). \textbf{Linear-Attention \& Fast-Weight Backbones}—Mamba-2~\cite{dao2024mamba2}, GatedDeltaNet~\cite{yang2025gdn}, Titans~\cite{behrouz2025titans}, and TTT~\cite{sun2024ttt}—embed recurrence inside every pre-trained layer; RegisterLoRA requires zero pre-training and outperforms \texttt{Qwen3.5}'s own $18.84$\,MiB native \texttt{GatedDeltaNet} states by $+49.67$\,pp under KV eviction. \textbf{KV Eviction} (\texttt{StreamingLLM}~\cite{xiao2024streaming}, \texttt{H2O}~\cite{zhang2023h2o}, \texttt{SnapKV}~\cite{li2024snapkv}) retains $O(K)$ KV caches (${\sim}212$\,MiB) and loses evicted facts, whereas RegisterLoRA operates completely \texttt{Zero-KV} ($16$--$32$\,KiB).
+
+\section{Limitations and Future Work}\label{sec:limits}
+(1)~\emph{Simultaneous multi-entity updates:} \texttt{AssocDeltaMemory}'s rank-1 per-chunk write bottlenecks two-entity transfer sentences (\texttt{BABILong qa7} \texttt{"A gave X to B"}, $46\%$ at 128K); extending Bank~2 to $K=2$ multi-slot writes per chunk is a natural next step. (2)~\emph{Multi-hop pointer attenuation:} On 2--4 hop \texttt{RULER-VT}, retrieval noise across $d_v=8$ slots attenuates 128K accuracy to $14\%$ (from $36\%$ at 64K); expanding $d_v \in \{16, 32\}$ or adding discrete value-codebook quantization should tighten multi-hop fidelity while remaining $<128$\,KiB. (3)~\emph{Small-model STE snap variance:} 1 of 3 seeds at $0.8\text{B}$ showed Stage 3--5 snap drift ($\pm 21.66\%$ std), which vanished at $7.6\text{B}$ ($\pm 3.61\%$ std). (4)~\emph{Associative capacity:} $d_k=256$ supports ${\sim}30$--$60$ orthogonal bindings per head before interference.
+
+\section{Conclusion}
+\textbf{RegisterLoRA} gives frozen LLMs up to $7.6\text{B}$ scale a compaction-proof $O(1)$ working memory in $16.04$--$32.04$\,KiB without mutating base weights or harming held-out language modeling (\texttt{live WikiText-2 $\Delta$NLL $= -0.0389$}). By combining exact discrete \texttt{NOWRITE}/\texttt{HOLD} gating ($99.07\%$ selectivity at 128K) with dual associative-scalar memory, RegisterLoRA surpasses \texttt{Full-KV LoRA} by $+21.0$\,pp on 7.6B \texttt{OOD-Long} coding compaction ($9{,}472\times$ less state), survives 128K horizons on 24\,GB GPUs where \texttt{Full-KV} hits \texttt{CUDA OOM}, and migrates losslessly across \texttt{MLX} and \texttt{PyTorch} in $<1.8$\,ms.
+
+\begin{thebibliography}{12}
+\small
+\bibitem{behrouz2025titans} A. Behrouz, P. Zhong, and V. Mirrokni. Titans: Learning to memorize at test time. \emph{arXiv:2501.00663}, 2025.
+\bibitem{bulatov2022rmt} A. Bulatov, Y. Kuratov, and M. Burtsev. Recurrent memory transformer. In \emph{NeurIPS}, 2022.
+\bibitem{dao2024mamba2} T. Dao and A. Gu. Transformers are SSMs: Generalized models and efficient algorithms through structured state space duality. In \emph{ICML}, 2024.
+\bibitem{hsieh2024ruler} C.-P. Hsieh, S. Sun, S. Kriman, S. Acharya, D. Rekesh, F. Jia, Y. Zhang, and B. Ginsburg. RULER: What's the real context size of your long-context language models? In \emph{COLM}, 2024.
+\bibitem{hu2022lora} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. LoRA: Low-rank adaptation of large language models. In \emph{ICLR}, 2022.
+\bibitem{kuratov2024babilong} Y. Kuratov, A. Bulatov, P. Anokhin, I. Rodkin, D. Sorokin, A. Sorokin, and M. Burtsev. BABILong: Testing the limits of LLMs with long context reasoning-in-a-haystack. In \emph{NeurIPS}, 2024.
+\bibitem{li2024snapkv} Y. Li, Y. Huang, B. Yang, B. Venkitesh, A. Locatelli, H. Ye, T. Cai, P. Lewis, and D. Chen. SnapKV: LLM knows what you are looking for before generation. In \emph{NeurIPS}, 2024.
+\bibitem{peng2024yarn} B. Peng, J. Quesnelle, H. Fan, and E. Shippole. YaRN: Efficient context window extension of large language models. In \emph{ICLR}, 2024.
+\bibitem{sun2024ttt} Y. Sun, X. Li, K. Dalal, J. Xu, A. Vikram, G. Zhang, Y. Dubois, X. Chen, X. Wang, S. Koyejo, T. Hashimoto, and C. Guestrin. Learning to (learn at test time): RNNs with expressive hidden states. In \emph{ICML}, 2024.
+\bibitem{xiao2024streaming} G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis. Efficient streaming language models with attention sinks. In \emph{ICLR}, 2024.
+\bibitem{yang2025gdn} S. Yang, J. Kautz, and A. Hatamizadeh. Gated delta networks: Improving Mamba2 with delta rule. In \emph{ICLR}, 2025.
+\bibitem{zhang2023h2o} Z. Zhang, Y. Sheng, T. Zhou, T. Chen, L. Zheng, R. Cai, Z. Song, Y. Tian, C. R\'e, C. Barrett, Z. Wang, and B. Chen. H2O: Heavy-hitter oracle for efficient generative inference of large language models. In \emph{NeurIPS}, 2023.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Hyperparameters, Hardware Profile \& Reproducibility Manifest}
+
+\begin{table}[!htb]
+\centering
+\caption{Architecture and training hyperparameters across frozen backbones.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Hyperparameter} & \textbf{Qwen3.5-0.8B} & \textbf{Granite-3.1-2B} & \textbf{Qwen2.5-7B-Instruct} \\
+\midrule
+Backbone Layers $N_L$ / Width $D$ & $24$ / $1024$ & $40$ / $2048$ & $28$ / $3584$ \\
+Tap Layer $L_{\text{tap}}$ / Readback Layers $L_{\text{rb}}$ & $19$ / $(19, 22)$ & $30$ / $(30, 36)$ & $21$ / $(21, 25)$ \\
+Readback Scales $(\text{rb}_{\text{mid}}, \text{rb}_{\text{final}})$ & $(0.25, 3.0)$ & $(4.0, 24.0)$ & $(6.0, 6.0)$ \\
+Pooler Bottleneck $d_{\text{bot}}$ / Salient Heads & $24$ / $2$ & $24$ / $2$ & $24$ / $2$ \\
+Bank-2 Heads $H$ / Key Dim $d_k$ & $4$ / $256$ & $4$ / $256$ & $4$ / $256$ \\
+Bank-2 Value Dim $d_v$ (Set / Overwrite) & $4$ ($16.04$\,KiB) & $4$ ($16.04$\,KiB) & $4$ / $8$ ($16.04$ / $32.04$\,KiB) \\
+Bank-1 Scalar Channels ($n_{\text{lin}} + n_{\text{phase}}$) & $8 + 2$ ($40$\,B) & $8 + 2$ ($40$\,B) & $8 + 2$ ($40$\,B) \\
+Trainable Adapter Parameters & $290{,}250$ & $533{,}962$ & $899{,}530$ ($d_v=4$) / $913{,}586$ ($d_v=8$) \\
+Optimizer / Peak LR / Weight Decay & AdamW / $2.5\text{e-}3$ / $0.01$ & AdamW / $1.5\text{e-}3$ / $0.01$ & AdamW / $2.0\text{e-}3$ / $0.01$ \\
+Training Steps (Coding / 128K Suites) & $900$ / $1{,}450$ & $950$ (+$240$ cal.) & $950$ / $1{,}250$ (+$160$ cal.) \\
+5-Stage STE Schedule ($\alpha_{\text{hard}}: 0 \to 1$) & \multicolumn{3}{c}{Stage ends $(0.48, 0.64, 0.76, 0.88)$; $\tau^{-1}: 1.0 \to 4.0$; Bank-2-first $0.12$--$0.22$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Hardware, Compute Cost \& Dual-Backend SDK.}
+Cloud training and 128K evaluation on \texttt{Qwen3.5-0.8B} (3 seeds) and \texttt{Qwen2.5-7B-Instruct} (3 seeds + \texttt{BABILong qa1/qa7} + \texttt{RULER-VT}) executed on single NVIDIA L4 (24\,GB VRAM, Ada Lovelace \texttt{bfloat16}) instances, consuming $65.46$ Google Colab compute units in total. Cross-architecture \texttt{Granite-3.1-2B} experiments, \texttt{SWE-bench + WikiText} 128K scaling, and cross-runtime \texttt{Apple MLX} $\leftrightarrow$ \texttt{PyTorch MPS} live session handoff executed offline on an Apple M4 Pro (24\,GB unified memory). Complete source code for the \texttt{pip}-installable \texttt{register-lora} dual-backend (\texttt{MLX} + \texttt{PyTorch}) SDK, interactive 128K register explorer, evaluation harnesses, and \texttt{.safetensors} checkpoints are publicly available at \href{https://github.com/scasella/register-lora}{\texttt{https://github.com/scasella/register-lora}}.
+
+\end{document}

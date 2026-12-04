@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 520" width="1220" height="520" style="background:#FFFFFF;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;">
+  <title>Multi-Backbone Scaling and 3-Seed Baselines on Coding Compaction OOD-Long</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A202C"/>
+    </marker>
+    <marker id="arr_blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0072B2"/>
+    </marker>
+  </defs>
+  <text x="24.0" y="34.0" font-size="16.5" font-weight="700" fill="#1A202C" text-anchor="start">Figure 3: Multi-Backbone Scaling (0.8B → 2.5B → 7.6B) &amp; Recurrent/SSM Baselines on OOD-Long Coding Compaction</text>
+  <text x="24.0" y="54.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">24–36 turns (~3K–4K tokens), unseen filenames &amp; extensions (.go/.cpp). Bars show 3-seed mean ± std on 0.8B &amp; 7.6B; single-seed v4.1 on Granite 2.5B.</text>
+  <rect x="24.0" y="76.0" width="378.0" height="412.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="38.0" y="100.0" font-size="12.5" font-weight="700" fill="#1A202C" text-anchor="start">A. Qwen3.5-0.8B (24L Hybrid SSM+Attn)</text>
+  <text x="38.0" y="117.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="start">3-seed mean ± std (seeds 101, 202, 303)</text>
+  <line x1="70.0" y1="410.0" x2="386.0" y2="410.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="63.0" y="414.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
+  <line x1="70.0" y1="342.5" x2="386.0" y2="342.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="63.0" y="346.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">25</text>
+  <line x1="70.0" y1="275.0" x2="386.0" y2="275.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="63.0" y="279.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">50</text>
+  <line x1="70.0" y1="207.5" x2="386.0" y2="207.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="63.0" y="211.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">75</text>
+  <line x1="70.0" y1="140.0" x2="386.0" y2="140.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="63.0" y="144.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">100</text>
+  <text x="38.0" y="275.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="middle" transform="rotate(-90,38.0,275.0)">OOD-Long Exact All (%)</text>
+  <rect x="82.0" y="242.6" width="39.2" height="167.4" rx="4.0" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="101.6" y1="184.1" x2="101.6" y2="301.1" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="96.6" y1="184.1" x2="106.6" y2="184.1" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="96.6" y1="301.1" x2="106.6" y2="301.1" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="101.6" y="178.1" font-size="9.5" font-weight="700" fill="#0072B2" text-anchor="middle">62.0±21.7</text>
+  <text x="101.6" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">RegisterLoRA</text>
+  <text x="101.6" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">(16 KB)</text>
+  <rect x="145.2" y="267.8" width="39.2" height="142.2" rx="4.0" fill="#009E73" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="164.8" y1="239.7" x2="164.8" y2="295.9" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="159.8" y1="239.7" x2="169.8" y2="239.7" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="159.8" y1="295.9" x2="169.8" y2="295.9" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="164.8" y="233.7" font-size="9.5" font-weight="700" fill="#009E73" text-anchor="middle">52.7±10.4</text>
+  <text x="164.8" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Full-KV</text>
+  <text x="164.8" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">LoRA</text>
+  <rect x="208.4" y="373.1" width="39.2" height="36.9" rx="4.0" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="228.0" y1="369.0" x2="228.0" y2="377.2" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="223.0" y1="369.0" x2="233.0" y2="369.0" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="223.0" y1="377.2" x2="233.0" y2="377.2" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="228.0" y="363.0" font-size="9.5" font-weight="700" fill="#D55E00" text-anchor="middle">13.7±1.5</text>
+  <text x="228.0" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">RMT-LoRA</text>
+  <text x="228.0" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">(32 KB)</text>
+  <rect x="271.6" y="376.7" width="39.2" height="33.3" rx="4.0" fill="#E69F00" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="291.2" y1="375.1" x2="291.2" y2="378.3" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="286.2" y1="375.1" x2="296.2" y2="375.1" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="286.2" y1="378.3" x2="296.2" y2="378.3" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="291.2" y="369.1" font-size="9.5" font-weight="700" fill="#E69F00" text-anchor="middle">12.3±0.6</text>
+  <text x="291.2" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Native-SSM</text>
+  <text x="291.2" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Carry</text>
+  <rect x="334.8" y="377.6" width="39.2" height="32.4" rx="4.0" fill="#999999" stroke="#FFFFFF" stroke-width="1.0"/>
+  <text x="354.4" y="371.6" font-size="10" font-weight="700" fill="#999999" text-anchor="middle">12.0%</text>
+  <text x="354.4" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Zero-KV</text>
+  <text x="354.4" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">LoRA</text>
+  <text x="38.0" y="462.0" font-size="9.5" font-weight="400" fill="#0072B2" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, monospace">vs Full-KV: +9.3 pp (McNemar p=1.42e-02)</text>
+  <text x="38.0" y="477.0" font-size="9.5" font-weight="400" fill="#D55E00" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, monospace">vs RMT-LoRA: +48.3 pp (McNemar p=3.16e-38)</text>
+  <rect x="421.0" y="76.0" width="378.0" height="412.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="435.0" y="100.0" font-size="12.5" font-weight="700" fill="#1A202C" text-anchor="start">B. Granite-3.1-2B (40L Pure GQA, MuP)</text>
+  <text x="435.0" y="117.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="start">v4.1 cross-architecture proof (n=100)</text>
+  <line x1="467.0" y1="410.0" x2="783.0" y2="410.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="460.0" y="414.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
+  <line x1="467.0" y1="342.5" x2="783.0" y2="342.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="460.0" y="346.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">25</text>
+  <line x1="467.0" y1="275.0" x2="783.0" y2="275.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="460.0" y="279.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">50</text>
+  <line x1="467.0" y1="207.5" x2="783.0" y2="207.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="460.0" y="211.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">75</text>
+  <line x1="467.0" y1="140.0" x2="783.0" y2="140.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="460.0" y="144.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">100</text>
+  <rect x="483.5" y="212.9" width="46.0" height="197.1" rx="4.0" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.0"/>
+  <text x="506.5" y="206.9" font-size="10" font-weight="700" fill="#0072B2" text-anchor="middle">73.0%</text>
+  <text x="506.5" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">RegisterLoRA</text>
+  <text x="506.5" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">(16 KB)</text>
+  <rect x="562.5" y="245.3" width="46.0" height="164.7" rx="4.0" fill="#009E73" stroke="#FFFFFF" stroke-width="1.0"/>
+  <text x="585.5" y="239.3" font-size="10" font-weight="700" fill="#009E73" text-anchor="middle">61.0%</text>
+  <text x="585.5" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Full-KV</text>
+  <text x="585.5" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">LoRA (340MB)</text>
+  <rect x="641.5" y="377.6" width="46.0" height="32.4" rx="4.0" fill="#999999" stroke="#FFFFFF" stroke-width="1.0"/>
+  <text x="664.5" y="371.6" font-size="10" font-weight="700" fill="#999999" text-anchor="middle">12.0%</text>
+  <text x="664.5" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Zero-KV</text>
+  <text x="664.5" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">LoRA</text>
+  <rect x="720.5" y="391.1" width="46.0" height="18.9" rx="4.0" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.0"/>
+  <text x="743.5" y="385.1" font-size="10" font-weight="700" fill="#7F7F7F" text-anchor="middle">7.0%</text>
+  <text x="743.5" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Stock</text>
+  <text x="743.5" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Zero-KV</text>
+  <text x="435.0" y="462.0" font-size="9.5" font-weight="400" fill="#0072B2" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, monospace">Dirty Acc: 100.0% (100/100) vs 89.0% Full-KV</text>
+  <text x="435.0" y="477.0" font-size="9.5" font-weight="400" fill="#009E73" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, monospace">WikiText Live ΔNLL: -0.135 (21,711x smaller)</text>
+  <rect x="818.0" y="76.0" width="378.0" height="412.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="832.0" y="100.0" font-size="12.5" font-weight="700" fill="#1A202C" text-anchor="start">C. Qwen2.5-7B-Instruct (7.6B, 28L GQA)</text>
+  <text x="832.0" y="117.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="start">3-seed mean ± std (seeds 101, 202, 303)</text>
+  <line x1="864.0" y1="410.0" x2="1180.0" y2="410.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="857.0" y="414.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
+  <line x1="864.0" y1="342.5" x2="1180.0" y2="342.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="857.0" y="346.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">25</text>
+  <line x1="864.0" y1="275.0" x2="1180.0" y2="275.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="857.0" y="279.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">50</text>
+  <line x1="864.0" y1="207.5" x2="1180.0" y2="207.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="857.0" y="211.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">75</text>
+  <line x1="864.0" y1="140.0" x2="1180.0" y2="140.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="857.0" y="144.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">100</text>
+  <rect x="876.0" y="215.6" width="39.2" height="194.4" rx="4.0" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="895.6" y1="205.9" x2="895.6" y2="225.3" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="890.6" y1="205.9" x2="900.6" y2="205.9" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="890.6" y1="225.3" x2="900.6" y2="225.3" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="895.6" y="199.9" font-size="9.5" font-weight="700" fill="#0072B2" text-anchor="middle">72.0±3.6</text>
+  <text x="895.6" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">RegisterLoRA</text>
+  <text x="895.6" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">(16 KB)</text>
+  <rect x="939.2" y="272.3" width="39.2" height="137.7" rx="4.0" fill="#009E73" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="958.8" y1="260.5" x2="958.8" y2="284.1" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="953.8" y1="260.5" x2="963.8" y2="260.5" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="953.8" y1="284.1" x2="963.8" y2="284.1" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="958.8" y="254.5" font-size="9.5" font-weight="700" fill="#009E73" text-anchor="middle">51.0±4.4</text>
+  <text x="958.8" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Full-KV</text>
+  <text x="958.8" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">LoRA</text>
+  <rect x="1002.4" y="387.5" width="39.2" height="22.5" rx="4.0" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="1022.0" y1="385.9" x2="1022.0" y2="389.1" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="1017.0" y1="385.9" x2="1027.0" y2="385.9" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="1017.0" y1="389.1" x2="1027.0" y2="389.1" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="1022.0" y="379.9" font-size="9.5" font-weight="700" fill="#D55E00" text-anchor="middle">8.3±0.6</text>
+  <text x="1022.0" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">RMT-LoRA</text>
+  <text x="1022.0" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">(112 KB)</text>
+  <rect x="1065.6" y="376.2" width="39.2" height="33.8" rx="4.0" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.0"/>
+  <text x="1085.2" y="370.2" font-size="10" font-weight="700" fill="#7F7F7F" text-anchor="middle">12.5%</text>
+  <text x="1085.2" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Rolling</text>
+  <text x="1085.2" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">/compact</text>
+  <rect x="1128.8" y="383.0" width="39.2" height="27.0" rx="4.0" fill="#999999" stroke="#FFFFFF" stroke-width="1.0"/>
+  <line x1="1148.4" y1="373.3" x2="1148.4" y2="392.7" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="1143.4" y1="373.3" x2="1153.4" y2="373.3" stroke="#1A202C" stroke-width="1.8"/>
+  <line x1="1143.4" y1="392.7" x2="1153.4" y2="392.7" stroke="#1A202C" stroke-width="1.8"/>
+  <text x="1148.4" y="367.3" font-size="9.5" font-weight="700" fill="#999999" text-anchor="middle">10.0±3.6</text>
+  <text x="1148.4" y="426.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">Zero-KV</text>
+  <text x="1148.4" y="439.0" font-size="9.5" font-weight="600" fill="#1A202C" text-anchor="middle">LoRA</text>
+  <text x="832.0" y="462.0" font-size="9.5" font-weight="400" fill="#0072B2" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, monospace">vs Full-KV: +21.0 pp (McNemar p=1.08e-08)</text>
+  <text x="832.0" y="477.0" font-size="9.5" font-weight="400" fill="#D55E00" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, monospace">vs RMT-LoRA: +63.7 pp (McNemar p=7.61e-55)</text>
+</svg>

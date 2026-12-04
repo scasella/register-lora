@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "register-lora"
+version = "0.4.1"
+description = "RegisterLoRA: Compaction-Proof O(1) Associative-Scalar Working Memory (16-32 KB Zero-KV) for Frozen LLMs across Apple MLX & PyTorch"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Stephen Casella" }
+]
+keywords = [
+    "llm",
+    "working-memory",
+    "long-context",
+    "context-compaction",
+    "lora",
+    "delta-rule",
+    "mlx",
+    "pytorch",
+]
+dependencies = [
+    "numpy>=1.24",
+    "safetensors>=0.4",
+]
+
+[project.optional-dependencies]
+mlx = ["mlx>=0.20", "mlx-lm>=0.20", "transformers>=4.45"]
+torch = ["torch>=2.2", "transformers>=4.45"]
+all = ["mlx>=0.20", "mlx-lm>=0.20", "torch>=2.2", "transformers>=4.45"]
+
+[project.urls]
+Homepage = "https://github.com/scasella/register-lora"
+Repository = "https://github.com/scasella/register-lora"
+Paper = "https://github.com/scasella/register-lora/blob/main/paper/RegisterLoRA_Casella_arXiv.pdf"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["register_lora*"]
