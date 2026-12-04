@@ -236,6 +236,39 @@ class TestRegisterLoRAPortableSuite(unittest.TestCase):
         self.assertNotIn("register_lora_v3", rem_src)
         ast.parse(rem_src)
 
+        # Verify pinned general_preserve.jsonl ships cleanly with exact 1,000 rows (500 wiki, 400 gsm8k, 100 ifeval)
+        import json
+        gp_p = REPO_ROOT / "benchmarks" / "general_preserve.jsonl"
+        self.assertTrue(gp_p.exists(), "Missing pinned benchmarks/general_preserve.jsonl")
+        gp_rows = [json.loads(l) for l in gp_p.read_text().splitlines() if l.strip()]
+        self.assertEqual(len(gp_rows), 1000)
+        self.assertEqual(sum(1 for r in gp_rows if r.get("source") == "wiki"), 500)
+        gsm_rows = [r for r in gp_rows if r.get("source") == "gsm8k"]
+        self.assertEqual(len(gsm_rows), 400)
+        self.assertEqual([m["role"] for m in gsm_rows[0]["messages"]], ["user"])
+
+        # Runtime check of --enable-yarn rotary initialization under installed Transformers
+        from examples.quickstart_torch import apply_qwen2_yarn_128k
+        from transformers.models.qwen2.configuration_qwen2 import Qwen2Config
+        from transformers.models.qwen2.modeling_qwen2 import Qwen2RotaryEmbedding
+
+        q2_cfg = apply_qwen2_yarn_128k(
+            Qwen2Config(
+                hidden_size=3584,
+                num_attention_heads=28,
+                num_key_value_heads=4,
+                num_hidden_layers=28,
+                max_position_embeddings=32768,
+                rope_theta=1000000.0,
+            )
+        )
+        self.assertEqual(q2_cfg.max_position_embeddings, 131072)
+        self.assertEqual(float(q2_cfg.rope_theta), 1000000.0)
+        rot = Qwen2RotaryEmbedding(config=q2_cfg)
+        cos, sin = rot(torch.zeros((1, 8, 128), dtype=torch.float32), torch.arange(8)[None, :])
+        self.assertEqual(tuple(cos.shape), (1, 8, 128))
+        self.assertEqual(tuple(sin.shape), (1, 8, 128))
+
         # Verify complete verbatim Apache-2.0 LICENSE includes patent-litigation termination clause
         lic_src = (REPO_ROOT / "LICENSE").read_text()
         self.assertIn("institute patent litigation", lic_src)

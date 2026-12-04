@@ -198,7 +198,7 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
     draw_horizon_panel(
         24, 72, 396, 308,
         "A. Official BABILong qa1 (Entity Overwrite)",
-        "7.6B · MQ · Caps: 64K FK 4/20, 128K RMT 2/25",
+        "64K: FK 4/20, RMT 4/25; 128K: RMT 2/25",
         hz_pub_lbl, babi_series, reg_end_note="56.0% (28/50)", reg_end_yoff=19.0,
     )
 
@@ -228,7 +228,7 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
     draw_horizon_panel(
         442, 72, 396, 308,
         "B. Custom RULER-Style VT (2–4 Vars, 1–3 Hops)",
-        "7.6B · MQ · True 128.4K (64K FK 5/20, RMT 2/25)",
+        "64K: FK 5/20, RMT 5/25; 105/128K RMT 3/25, 2/25",
         hz_vt_lbl, ruler_series, reg_end_note="20.0% (10/50)",
     )
 
@@ -251,7 +251,7 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
     draw_horizon_panel(
         860, 72, 396, 308,
         "C. Issue-State Tracking (SWE-bench Prose)",
-        "0.8B · *2K–32K ckpt sel.; FK 128K: 0/2 (2/3)",
+        "*2K–32K sel.; FK caps: 28/40, 6/10, 2/3",
         hz_pr_lbl, prose_series, y_label="Exact Both (%)", y_max=80.0,
         reg_end_note="30.0% (6/20)",
         extra_note=("Full-KV 128K: 0/2 (2/3 cap)", PAL["fullkv"]),
@@ -404,7 +404,7 @@ def generate_fig2_architecture(conf: Optional[Dict[str, Any]] = None) -> Path:
         "D=g*M_{t-1}, g in {0,1}, beta{0,1,2}",
         "M_t = D + beta(m_er*v - Dk)k^T",
         "Canonical v (d_v=4) / learned (8)",
-        "Soft/STE copy c_copy [128K]",
+        "Sigmoid copy gate c_copy [128K]",
         "Frobenius occ ||M_t[h]||_F^2",
     ], "#E0F2FE", PAL["reg"], PAL["reg"])
 

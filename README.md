@@ -58,7 +58,7 @@ When base key-value (KV) caches are evicted at chunk or session boundaries (`Zer
 | | MatchedLoRA Slide-4K (MQ) | `213 MiB` | **`96.0%`** | `6.0%` | `0.0%` | `0.0%` | `0.0%` *(0/50)* | `15.58 GiB` | `2,114 model tok/s` |
 | | RMT-LoRA (`M=16`, MQ) | `112.0 KiB` | `8.0%` | `8.0%` | `10.0%` | `0.0%` *(0/5; 5/25)*\* | `0.0%` *(0/2; 2/25)*\* | **`14.29 GiB`** | `1,176 tok/s` |
 
-*\*Wall-clock cap (`150–200 s`) reached. †On `qa7`, all 5 splits share gold distribution `{none: 20, one: 28, two: 2}` (`56.0%` always-`"one"` baseline); `RMT-LoRA` predicted `"one"` on `155/155` evaluated examples. An intermediate `105.0K` VT split scored `14.0%` (`7/50`) for `RegisterLoRA`, `0.0%` for `Slide-4K`/`RMT`, and `CUDA OOM` for `Full-KV`.*
+*\*Wall-clock cap (`150–200 s`) reached. †On `qa7`, all 5 splits share gold distribution `{none: 20, one: 28, two: 2}` (`56.0%` always-`"one"` baseline); `RMT-LoRA` predicted `"one"` on `155/155` evaluated examples. An intermediate `105.0K` VT split scored `14.0%` (`7/50`) for `RegisterLoRA`, `0.0%` (`0/50`) for `Slide-4K`, `0.0%` (`0/3; 3/25` cap) for `RMT`, and `CUDA OOM` (`0/10`) for `Full-KV`.*
 
 ---
 

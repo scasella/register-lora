@@ -67,11 +67,32 @@ def run_16kib_coding(model_id: str, adapter_path: Path) -> None:
     print("  Output:", text)
 
 
+def apply_qwen2_yarn_128k(cfg_hf):
+    """Apply official Qwen2.5-7B-Instruct 128K YaRN RoPE scaling preserving rope_theta across Transformers v4/v5."""
+    rope_theta = float(
+        getattr(cfg_hf, "rope_theta", None)
+        or (getattr(cfg_hf, "rope_parameters", None) or {}).get("rope_theta", 1000000.0)
+    )
+    yarn_cfg = {
+        "rope_type": "yarn",
+        "factor": 4.0,
+        "original_max_position_embeddings": 32768,
+        "rope_theta": rope_theta,
+    }
+    if hasattr(cfg_hf, "rope_parameters"):
+        cfg_hf.rope_parameters = yarn_cfg
+    else:
+        cfg_hf.rope_scaling = {"type": "yarn", "factor": 4.0, "original_max_position_embeddings": 32768}
+    cfg_hf.rope_theta = rope_theta
+    cfg_hf.max_position_embeddings = 131072
+    return cfg_hf
+
+
 def run_32kib_babilong(model_id: str, adapter_path: Path, enable_yarn: bool = False) -> None:
     """Run the 32.04 KiB KV-overwrite demo on Qwen2.5-7B-Instruct.
 
     This short 3-chunk demo uses default RoPE unless `--enable-yarn` is passed
-    (the scored 128K benchmarks enable YaRN rope_scaling factor=4.0).
+    (the scored 128K benchmarks enable YaRN rope_scaling factor=4.0 up to 131,072 positions).
     """
     print(f"[32.04 KiB KV-Overwrite Mode] Loading {model_id} with {adapter_path.name} (yarn={enable_yarn})...")
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
@@ -81,8 +102,7 @@ def run_32kib_babilong(model_id: str, adapter_path: Path, enable_yarn: bool = Fa
     load_kwargs = {"dtype": dtype}
     if enable_yarn:
         from transformers import AutoConfig
-        cfg_hf = AutoConfig.from_pretrained(model_id)
-        cfg_hf.rope_scaling = {"rope_type": "yarn", "factor": 4.0, "original_max_position_embeddings": 32768}
+        cfg_hf = apply_qwen2_yarn_128k(AutoConfig.from_pretrained(model_id))
         load_kwargs["config"] = cfg_hf
     hf_model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs).to(device)
     cfg = Config128K(d_v=8, learned_value_slots=True)

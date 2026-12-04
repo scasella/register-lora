@@ -4,7 +4,7 @@
   <text x="24.0" y="54.0" font-size="12" font-weight="400" fill="#4A5568" text-anchor="start">Trained at ~1.2K–2K tokens under matched multi-query supervision and evaluated zero-shot to 128K. Capped completed/planned counts noted.</text>
   <rect x="24.0" y="72.0" width="396.0" height="308.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
   <text x="36.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">A. Official BABILong qa1 (Entity Overwrite)</text>
-  <text x="36.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">7.6B · MQ · Caps: 64K FK 4/20, 128K RMT 2/25</text>
+  <text x="36.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">64K: FK 4/20, RMT 4/25; 128K: RMT 2/25</text>
   <line x1="78.0" y1="336.0" x2="402.0" y2="336.0" stroke="#E2E8F0" stroke-width="1.0"/>
   <text x="70.0" y="340.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
   <line x1="78.0" y1="284.5" x2="402.0" y2="284.5" stroke="#E2E8F0" stroke-width="1.0"/>
@@ -58,7 +58,7 @@
   <circle cx="321.0" cy="198.7" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
   <rect x="442.0" y="72.0" width="396.0" height="308.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
   <text x="454.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">B. Custom RULER-Style VT (2–4 Vars, 1–3 Hops)</text>
-  <text x="454.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">7.6B · MQ · True 128.4K (64K FK 5/20, RMT 2/25)</text>
+  <text x="454.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">64K: FK 5/20, RMT 5/25; 105/128K RMT 3/25, 2/25</text>
   <line x1="496.0" y1="336.0" x2="820.0" y2="336.0" stroke="#E2E8F0" stroke-width="1.0"/>
   <text x="488.0" y="340.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
   <line x1="496.0" y1="284.5" x2="820.0" y2="284.5" stroke="#E2E8F0" stroke-width="1.0"/>
@@ -117,7 +117,7 @@
   <circle cx="690.4" cy="233.0" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
   <rect x="860.0" y="72.0" width="396.0" height="308.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
   <text x="872.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">C. Issue-State Tracking (SWE-bench Prose)</text>
-  <text x="872.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">0.8B · *2K–32K ckpt sel.; FK 128K: 0/2 (2/3)</text>
+  <text x="872.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">*2K–32K sel.; FK caps: 28/40, 6/10, 2/3</text>
   <line x1="914.0" y1="336.0" x2="1238.0" y2="336.0" stroke="#E2E8F0" stroke-width="1.0"/>
   <text x="906.0" y="340.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
   <line x1="914.0" y1="284.5" x2="1238.0" y2="284.5" stroke="#E2E8F0" stroke-width="1.0"/>

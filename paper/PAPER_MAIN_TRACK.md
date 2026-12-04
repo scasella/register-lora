@@ -11,7 +11,7 @@ Long-horizon LLM agents hit a **context-compaction wall**: once base key-value (
 
 Across **`Qwen3.5-0.8B`** (24L hybrid SSM+Attention), **`Granite-3.1-2B`** (40L MuP GQA), and **`Qwen2.5-7B-Instruct`** (`7.6B`, 28L GQA):
 1. On **OOD-Long Coding Compaction** (`24–36` turns, unseen `.go`/`.cpp` files), 3-seed `7.6B` RegisterLoRA achieves **`72.00 ± 3.61%` Exact All** (`99.00 ± 1.00%` Dirty), winning all three seeds over `Full-KV LoRA` (`51.00 ± 4.36%`, `+21.00 pp`, episode-clustered 95% CI `[+12.67, +29.33] pp`, pooled McNemar $p = 1.08 \times 10^{-8}$, **`9,474×` less carried state**), `RMT-LoRA` (`8.33 ± 0.58%`), and `Native-SSM Carry` on `Qwen3.5-0.8B` (`12.33 ± 0.58%`), while improving strictly prefix-causal live-state `WikiText-2` NLL on calibrated backbones (`-0.0672 ± 0.0301` across 5 states and `-0.0767 ± 0.0247` across the 4 strictly post-decision states on `7.6B`; `-0.1580 ± 0.0067` on `Granite`).
-2. Trained only at `~1.2K–2K` tokens under matched multi-query baseline supervision, `7.6B` RegisterLoRA extrapolates zero-shot to `128K` on official **`BABILong qa1`** (`82% → 90% → 82% → 68% → 56%`, `+53.00 pp` over 16K–128K vs `Sliding-4K`; `+72.00 pp` over 4K–32K and `1/2 vs 0/2` at 128K vs `RMT-LoRA`) and custom multi-hop **`RULER`-style variable tracking** (`20.0%` at `128.4K`, `+25.60 pp` over 13.2K–128.4K vs `Sliding-4K`) at flat `14.63–14.90 GiB` VRAM and `2,563–2,695 tok/s` on one `24 GB` L4 GPU where `Full-KV` hits `CUDA OOM`, while candidly trailing `Sliding-4K` on two-actor counting (`BABILong qa7`).
+2. Trained only at `~1.2K–2K` tokens under matched multi-query baseline supervision, `7.6B` RegisterLoRA extrapolates zero-shot to `128K` on official **`BABILong qa1`** (`82% → 90% → 82% → 68% → 56%`, `+53.00 pp` over 16K–128K vs `Sliding-4K`, pooled $p = 4.04 \times 10^{-27}$, row-clustered sensitivity $p = 4.55 \times 10^{-13}$; `+72.00 pp` over 4K–32K and `1/2 vs 0/2` at 128K vs `RMT-LoRA`) and custom multi-hop **`RULER`-style variable tracking** (`20.0%` at `128.4K`, `+25.60 pp` over 13.2K–128.4K vs `Sliding-4K`) at flat `14.63–14.90 GiB` VRAM and `2,563–2,695 tok/s` on one `24 GB` L4 GPU where `Full-KV` hits `CUDA OOM`, while candidly trailing `Sliding-4K` on two-actor counting (`BABILong qa7`).
 3. Serialized `16,780 B` `.safetensors` states yield **`25/25` identical output strings** across all four `Apple MLX` $\leftrightarrow$ `PyTorch MPS` execution paths (`1.12–1.75 ms` state load, `0.49–0.55 ms` MLX save, `~40 ms` PyTorch MPS save, `≤ 2.03 × 10^-6` isolated pure-module fp32 parity).
 
 ---
@@ -37,7 +37,7 @@ Four failure modes motivate RegisterLoRA:
 ### 2.1 Input-Normed Unit-L2 `BackboneAdapter`
 Pre-LayerNorm tap residual norms span **`50.2×`** across audited frozen backbones (`14` coding chunks): `5.93 ± 0.63` on `Qwen3.5-0.8B` (`L_19`, `D=1024`), `178.11 ± 993.44` on MuP `Granite-3.1-2B` (`L_30`, `D=2048`), and `297.70 ± 1586.08` on `Qwen2.5-7B-Instruct` (`L_21`, `D=3584`). Tap and readback layers follow explicit family defaults: `L_tap = 19, L_rb = (19, 22)` on 24L Qwen3.5; `30, (30, 36)` on 40L Granite; `21, (21, 25)` on 28L Qwen2.5 (fallback `round(0.75 N_L)`). At both `L_0` and `L_tap`, `BackboneAdapter` applies the backbone's own `input_layernorm` to obtain `x`, then applies parameter-free per-token unit-$\ell_2$ scaling in `float32`:
 
-$$\tilde{x}_i = \frac{x_i}{\max\!\left(\sqrt{\sum_j x_{i,j}^2 + 10^{-6}},\, 10^{-4}\right)}, \qquad x \in \{\mathrm{LN}_0(h_{L_0}),\, \mathrm{LN}_{\text{tap}}(h_{L_{\text{tap}}})\}.$$
+$$\tilde{x}_i = \frac{x_i}{\max\!\left(\sqrt{\sum_j x_{i, j}^2 + 10^{-6}},\, 10^{-4}\right)}, \qquad x \in \left\{\operatorname{LN}_0(h_{L_0}),\, \operatorname{LN}_{\text{tap}}(h_{L_{\text{tap}}})\right\}.$$
 
 Readback injection scales `(rb_mid, rb_final)` follow explicit per-family branches: `(0.25, 3.0)` on `Qwen3.5-0.8B`, `(4.0, 24.0)` honoring `logits_scaling = 8.0` on MuP `Granite-3.1-2B`, and `(6.0, 6.0)` on `Qwen2.5-7B-Instruct`.
 
@@ -46,12 +46,17 @@ A 5-view `ChunkSemanticPooler` projects $\tilde{x}_{\text{tap}}$ through a `d_bo
 
 - **Bank 2 (`AssocDeltaMemory`, $M_t \in \mathbb{R}^{4 \times d_v \times 256}$):** Token attention $\alpha_h(\tilde{x}_{\text{tap}})$ pools lexical vectors $\tilde{x}_{L_0}$ via a **2-Smooth + 2-Span Multi-Lag Key Pooler** (heads `0, 1` pool unigrams; heads `2, 3` add circular-shifted pairwise elementwise products at lags $\delta \in \{1, 2, 3\}$, shifts `37, 113, 251`). On an audited zero-shot probe comparing `"Edited 'src/router.py' (+12/-3)."` vs `"Edited 'src/parser.py' (+12/-3)."`, comparing the same two span heads $h \in \{2, 3\}$ with multi-lag products disabled vs enabled reduces mean key cosine from `0.327 → 0.182` (`0.8B`), `0.879 → 0.761` (`Granite`), and `0.425 → 0.418` (`7.6B`, where head 2 drops `0.207 → 0.159` while head 3 rises `0.643 → 0.676`). Frozen QR (`128d` + rank-8 learned delta) + Bochner Random Fourier Features (`128d`, learned bandwidth $\gamma_h$) map normalized $e_h \in S^{D-1}$ into a unit key $k_h \in S^{255}$. Using the read-before-write probe $r_{\text{pre},h} = M_{t-1,h} k_h$, the controller emits discrete STE gates $g_h \in \{0, 1\}$ (`RESET`/`HOLD`), $\beta_h \in \{0, 1, 2\}$ (`NOWRITE`/`WRITE`/`DOUBLE-STEP`), and a stretched-sigmoid amplitude $m_{\text{erase}, h} \in [0, 1]$. Letting $D_{t,h} = g_h M_{t-1,h}$:
 
-$$M_{t,h} = D_{t,h} + \beta_h \bigl(m_{\text{erase}, h}\, v_{\text{active}, h} - D_{t,h} k_h\bigr) k_h^\top.$$
+$$M_{t, h} = D_{t, h} + \beta_h \bigl(m_{\text{erase}, h}\, v_{\text{active}, h} - D_{t, h} k_h\bigr) k_h^\top.$$
 
   - **Canonical Set/Count Mode (`d_v = 4`, `16,428 B` = `16.04 KiB`, MLX & PyTorch):** $v_{\text{active}, h} = v_{\text{canon}, h} = e_h \in \mathbb{R}^4$ is a fixed canonical basis vector. Under orthogonal keys and $(g_h, \beta_h, m_{\text{erase},h})=(1,1,1)$, rewrites are exact idempotent and $\|M_{t,h}\|_F^2 = N_{\text{active}}$.
   - **KV Overwrite & Copy Mode (`d_v = 8`, `32,812 B` = `32.04 KiB`, PyTorch `torch_128k`):** A second attention head extracts write-time source key $k_{\text{read},h}$ retrieving $r_{\text{src},h} = M_{t-1,h} k_{\text{read},h}$, combined with a zero-initialized value writer $W_v$ and affine copy gate $c_{\text{copy},h} = \sigma(w_c^\top h_c + b_c)$ ($b_c = -0.5$):
 
-$$v_{\text{raw}, h} = (1 - c_{\text{copy}, h})(v_{\text{canon}, h} + W_v h_c) + c_{\text{copy}, h}\, r_{\text{src}, h} + 10^{-4} v_{\text{canon}, h}, \qquad v_{\text{active}, h} = \frac{v_{\text{raw}, h}}{\max\!\left(\sqrt{\|v_{\text{raw}, h}\|_2^2 + 10^{-8}},\, 10^{-6}\right)}.$$
+$$
+\begin{aligned}
+  v_{\text{raw}, h} &= (1 - c_{\text{copy}, h})(v_{\text{canon}, h} + W_v h_c) + c_{\text{copy}, h}\, r_{\text{src}, h} + 10^{-4} v_{\text{canon}, h}, \\
+  v_{\text{active}, h} &= \frac{v_{\text{raw}, h}}{\max\!\left(\sqrt{\|v_{\text{raw}, h}\|_2^2 + 10^{-8}},\, 10^{-6}\right)}.
+\end{aligned}
+$$
 
   Total state: `32,768 + 40 + 4 = 32,812 B = 32.04 KiB` (`457,523×` smaller at `16.04 KiB` and `229,068×` smaller at `32.04 KiB` than a `7.00 GiB` theoretical `128K` `Qwen2.5-7B` KV cache).
 

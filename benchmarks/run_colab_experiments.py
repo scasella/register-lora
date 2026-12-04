@@ -81,16 +81,13 @@ from benchmarks.coding_compaction_env import (
 
 RESULTS_PATH = WORK_ROOT / "results_conference.json"
 CKPT_DIR = WORK_ROOT / "checkpoints"
-GEN_PRESERVE_PATH = Path(os.environ.get("GENERAL_PRESERVE_JSONL", str(WORK_ROOT / "general_preserve.jsonl")))
+GEN_PRESERVE_PATH = Path(
+    os.environ.get("GENERAL_PRESERVE_JSONL", str(Path(__file__).resolve().parent / "general_preserve.jsonl"))
+)
 
 
 def ensure_general_preserve_jsonl(path: Path) -> Path:
-    """Build a fallback `general_preserve.jsonl` from HuggingFace `wikitext-2-raw-v1` (test) + `gsm8k` (test) if missing.
-
-    Note: Pass the pre-built corpus via `--general-preserve` to match original row order exactly;
-    otherwise this fallback builds a clean self-contained corpus from the same upstream splits
-    (`Salesforce/wikitext` test + `openai/gsm8k` test).
-    """
+    """Return pinned `benchmarks/general_preserve.jsonl` (or build a fallback from HF wikitext/test + gsm8k/test if absent)."""
     if path.exists():
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -101,20 +98,21 @@ def ensure_general_preserve_jsonl(path: Path) -> Path:
     for r in wt:
         t = str(r["text"]).strip()
         if len(t) >= 120 and not t.startswith("="):
-            rows.append({"source": "wiki", "text": t})
+            rows.append({"id": f"gen_wiki_{len(rows):04d}", "source": "wiki", "kind": "text", "text": t})
             if len(rows) >= 500:
                 break
     gsm = load_dataset("openai/gsm8k", "main", split="test")
     n_gsm = 0
     for r in gsm:
+        ans = str(r["answer"]).split("####")[-1].strip().replace(",", "")
         rows.append(
             {
+                "id": f"gen_gsm8k_{n_gsm:04d}",
                 "source": "gsm8k",
-                "messages": [
-                    {"role": "system", "content": "Solve the math problem step by step."},
-                    {"role": "user", "content": str(r["question"]).strip()},
-                ],
+                "kind": "chat",
+                "messages": [{"role": "user", "content": str(r["question"]).strip()}],
                 "reference": str(r["answer"]).strip(),
+                "answer": ans,
             }
         )
         n_gsm += 1

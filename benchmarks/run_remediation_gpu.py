@@ -91,7 +91,9 @@ from benchmarks.coding_compaction_env import (
 GIB = 1024**3
 OUT_PATH = WORK_ROOT / "remediation_results.json"
 CKPT_DIR = Path(os.environ.get("REGISTER_LORA_CKPT_DIR", str(REPO_ROOT / "checkpoints")))
-GEN_PRESERVE_PATH = Path(os.environ.get("GENERAL_PRESERVE_JSONL", str(WORK_ROOT / "general_preserve.jsonl")))
+GEN_PRESERVE_PATH = Path(
+    os.environ.get("GENERAL_PRESERVE_JSONL", str(Path(__file__).resolve().parent / "general_preserve.jsonl"))
+)
 OOD_LIVE_STATE_INDICES = [0, 20, 40, 60, 80]
 
 
