@@ -1,55 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 480" width="1220" height="480" style="background:#FFFFFF;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 490" width="1220" height="490" style="background:#FFFFFF;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;">
   <title>Discrete Gate Selectivity vs Continuous RMT Drift over 128K Tokens</title>
   <text x="24.0" y="34.0" font-size="16.5" font-weight="700" fill="#1A202C" text-anchor="start">Figure 4: Discrete Gate Selectivity vs. Continuous Soft-Prompt Drift Across a 128K Stream</text>
-  <text x="24.0" y="54.0" font-size="12" font-weight="400" fill="#4A5568" text-anchor="start">Chunk-level telemetry on the first traced BABILong qa1 128K episode (Qwen2.5-7B-Instruct, 1,691 chunks).</text>
-  <rect x="24.0" y="74.0" width="578.0" height="376.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
-  <text x="38.0" y="98.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">A. RegisterLoRA Head-Level Discrete Gates (128K Stream)</text>
-  <text x="38.0" y="115.0" font-size="10.3" font-weight="400" fill="#4A5568" text-anchor="start">Head avg: NOWRITE=99.07%, HOLD=99.85% (all-4-head NOWRITE=97.34%)</text>
-  <line x1="76.0" y1="402.0" x2="580.0" y2="402.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="406.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0%</text>
-  <line x1="76.0" y1="335.5" x2="580.0" y2="335.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="339.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">25%</text>
-  <line x1="76.0" y1="269.0" x2="580.0" y2="269.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="273.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">50%</text>
-  <line x1="76.0" y1="202.5" x2="580.0" y2="202.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="206.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">75%</text>
-  <line x1="76.0" y1="136.0" x2="580.0" y2="136.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="140.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">100%</text>
-  <text x="76.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">0</text>
-  <text x="202.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">422</text>
-  <text x="328.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">845</text>
-  <text x="454.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">1268</text>
-  <text x="580.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">1691</text>
-  <text x="328.0" y="438.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="middle">Ingested Chunk Index (0 → 128K Tokens)</text>
-  <polyline points="81.2,136.0 91.6,136.0 102.1,136.0 112.5,136.0 122.9,136.0 133.4,136.0 143.8,136.0 154.2,136.0 164.7,136.0 175.1,136.0 185.5,136.0 196.0,136.0 206.4,137.9 216.8,136.0 227.3,136.0 237.7,136.0 248.1,136.0 258.6,136.0 269.0,136.0 279.4,136.0 289.8,139.8 300.3,136.0 310.7,136.0 321.1,137.9 331.6,136.0 342.0,136.0 352.4,136.0 362.9,136.0 373.3,136.0 383.7,141.7 394.2,139.8 404.6,136.0 415.0,136.0 425.5,136.0 435.9,136.0 446.3,136.0 456.8,136.0 467.2,136.0 477.6,136.0 488.1,136.0 498.5,136.0 508.9,137.9 519.3,136.0 529.8,136.0 540.2,136.0 550.6,136.0 561.1,136.0 571.5,136.0 578.4,136.0" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,3"/>
-  <text x="574.4" y="129.0" font-size="10" font-weight="700" fill="#009E73" text-anchor="end">HOLD (g=1)</text>
-  <polyline points="81.2,136.0 91.6,143.6 102.1,139.8 112.5,136.0 122.9,141.7 133.4,136.0 143.8,136.0 154.2,136.0 164.7,136.0 175.1,143.6 185.5,141.7 196.0,136.0 206.4,137.9 216.8,136.0 227.3,136.0 237.7,136.0 248.1,136.0 258.6,136.0 269.0,136.0 279.4,139.8 289.8,145.5 300.3,137.9 310.7,139.8 321.1,153.1 331.6,136.0 342.0,137.9 352.4,136.0 362.9,139.8 373.3,136.0 383.7,151.2 394.2,143.6 404.6,136.0 415.0,141.7 425.5,136.0 435.9,136.0 446.3,136.0 456.8,141.7 467.2,136.0 477.6,136.0 488.1,136.0 498.5,136.0 508.9,147.4 519.3,136.0 529.8,136.0 540.2,136.0 550.6,136.0 561.1,136.0 571.5,136.0 578.4,136.0" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <text x="574.4" y="164.0" font-size="10" font-weight="700" fill="#0072B2" text-anchor="end">NOWRITE (beta=0)</text>
-  <polyline points="81.2,136.0 91.6,136.0 102.1,136.0 112.5,136.0 122.9,136.0 133.4,136.0 143.8,136.0 154.2,136.0 164.7,136.0 175.1,136.0 185.5,136.0 196.0,136.0 206.4,136.0 216.8,136.0 227.3,136.0 237.7,136.0 248.1,136.0 258.6,136.0 269.0,136.0 279.4,136.0 289.8,136.0 300.3,136.0 310.7,136.0 321.1,136.0 331.6,136.0 342.0,136.0 352.4,136.0 362.9,136.0 373.3,136.0 383.7,136.0 394.2,136.0 404.6,136.0 415.0,136.0 425.5,136.0 435.9,136.0 446.3,136.0 456.8,136.0 467.2,136.0 477.6,136.0 488.1,136.0 498.5,136.0 508.9,136.0 519.3,136.0 529.8,136.0 540.2,136.0 550.6,136.0 561.1,136.0 571.5,136.0 578.4,136.0" fill="none" stroke="#56B4E9" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,2"/>
-  <text x="574.4" y="179.0" font-size="10" font-weight="700" fill="#56B4E9" text-anchor="end">ALU NOOP</text>
-  <rect x="620.0" y="74.0" width="578.0" height="376.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
-  <text x="634.0" y="98.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">B. Continuous RMT-LoRA Updates Across 128K</text>
-  <text x="634.0" y="115.0" font-size="10.3" font-weight="400" fill="#4A5568" text-anchor="start">Non-zero update every chunk: mean ||Δm||/||m|| = 0.167, final cos(m_t, m_0) = 0.0070</text>
-  <line x1="672.0" y1="402.0" x2="1176.0" y2="402.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="664.0" y="406.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0.00</text>
-  <line x1="672.0" y1="335.5" x2="1176.0" y2="335.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="664.0" y="339.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0.25</text>
-  <line x1="672.0" y1="269.0" x2="1176.0" y2="269.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="664.0" y="273.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0.50</text>
-  <line x1="672.0" y1="202.5" x2="1176.0" y2="202.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="664.0" y="206.5" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">0.75</text>
-  <line x1="672.0" y1="136.0" x2="1176.0" y2="136.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="664.0" y="140.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end">1.00</text>
-  <text x="672.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">0</text>
-  <text x="798.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">419</text>
-  <text x="924.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">839</text>
-  <text x="1050.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">1259</text>
-  <text x="1176.0" y="420.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="middle">1679</text>
-  <text x="924.0" y="438.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="middle">Ingested Chunk Index (0 → 128K Tokens)</text>
-  <polyline points="677.1,399.5 687.3,400.1 697.5,400.2 707.7,400.1 717.9,400.1 728.1,400.1 738.3,400.1 748.5,400.1 758.8,400.1 769.0,400.1 779.2,400.1 789.4,400.1 799.6,400.1 809.8,400.1 820.0,400.1 830.2,400.1 840.4,400.1 850.6,400.1 860.8,400.1 871.0,400.1 881.2,400.1 891.4,400.1 901.6,400.1 911.8,400.1 922.0,400.1 932.3,400.1 942.5,400.1 952.7,400.1 962.9,400.1 973.1,400.1 983.3,400.1 993.5,400.1 1003.7,400.1 1013.9,400.1 1024.1,400.1 1034.3,400.1 1044.5,400.1 1054.7,400.1 1064.9,400.1 1075.1,400.1 1085.3,400.1 1095.6,400.1 1105.8,400.1 1116.0,400.1 1126.2,400.1 1136.4,400.1 1146.6,400.1 1156.8,400.1 1167.0,400.1 1174.0,400.1" fill="none" stroke="#D55E00" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <text x="1170.0" y="371.1" font-size="10" font-weight="700" fill="#D55E00" text-anchor="end">RMT cos(m_t, m_0) [init prompt]</text>
-  <polyline points="677.1,348.8 687.3,355.9 697.5,358.3 707.7,358.2 717.9,360.3 728.1,359.0 738.3,361.0 748.5,356.1 758.8,360.5 769.0,360.1 779.2,353.5 789.4,356.2 799.6,358.3 809.8,363.1 820.0,353.8 830.2,357.7 840.4,353.2 850.6,353.1 860.8,359.4 871.0,356.8 881.2,357.8 891.4,357.7 901.6,355.4 911.8,357.9 922.0,359.9 932.3,360.6 942.5,355.7 952.7,353.8 962.9,358.4 973.1,358.4 983.3,361.3 993.5,356.5 1003.7,358.7 1013.9,355.2 1024.1,356.8 1034.3,357.4 1044.5,356.2 1054.7,356.8 1064.9,361.6 1075.1,358.2 1085.3,354.7 1095.6,358.6 1105.8,359.4 1116.0,359.8 1126.2,361.0 1136.4,358.0 1146.6,356.5 1156.8,356.3 1167.0,359.3 1174.0,358.5" fill="none" stroke="#E69F00" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,3"/>
-  <text x="1170.0" y="346.5" font-size="10" font-weight="700" fill="#E69F00" text-anchor="end">RMT ||Δm_t|| / ||m_t||</text>
-  <polyline points="677.2,402.0 687.6,394.4 698.1,398.2 708.5,402.0 718.9,396.3 729.4,402.0 739.8,402.0 750.2,402.0 760.7,402.0 771.1,394.4 781.5,396.3 792.0,402.0 802.4,400.1 812.8,402.0 823.3,402.0 833.7,402.0 844.1,402.0 854.6,402.0 865.0,402.0 875.4,398.2 885.8,392.5 896.3,400.1 906.7,398.2 917.1,384.9 927.6,402.0 938.0,400.1 948.4,402.0 958.9,398.2 969.3,402.0 979.7,386.8 990.2,394.4 1000.6,402.0 1011.0,396.3 1021.5,402.0 1031.9,402.0 1042.3,402.0 1052.8,396.3 1063.2,402.0 1073.6,402.0 1084.1,402.0 1094.5,402.0 1104.9,390.6 1115.3,402.0 1125.8,402.0 1136.2,402.0 1146.6,402.0 1157.1,402.0 1167.5,402.0 1174.4,402.0" fill="none" stroke="#0072B2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <text x="1170.4" y="388.0" font-size="10" font-weight="700" fill="#0072B2" text-anchor="end">RegisterLoRA write rate</text>
+  <text x="24.0" y="54.0" font-size="12" font-weight="400" fill="#4A5568" text-anchor="start">First traced 128K BABILong qa1 stream (Qwen2.5-7B-Instruct): RegisterLoRA (1,691 chunks) vs RMT-LoRA (1,679 chunks).</text>
+  <rect x="24.0" y="74.0" width="578.0" height="386.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="38.0" y="98.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">A. RegisterLoRA Head-Level Discrete Gates (1,691 Chunks)</text>
+  <text x="38.0" y="117.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="start">NOWRITE=99.07%, HOLD=99.85% (all-4: 97.34%; occ mean 4.24, max 7.05)</text>
+  <line x1="78.0" y1="410.0" x2="582.0" y2="410.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="414.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">0%</text>
+  <line x1="78.0" y1="342.5" x2="582.0" y2="342.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="346.5" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">25%</text>
+  <line x1="78.0" y1="275.0" x2="582.0" y2="275.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="279.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">50%</text>
+  <line x1="78.0" y1="207.5" x2="582.0" y2="207.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="211.5" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">75%</text>
+  <line x1="78.0" y1="140.0" x2="582.0" y2="140.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="144.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">100%</text>
+  <text x="78.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">0</text>
+  <text x="204.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">422</text>
+  <text x="330.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">845</text>
+  <text x="456.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">1268</text>
+  <text x="582.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">1691</text>
+  <text x="330.0" y="449.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="middle">Ingested Chunk Index (0 → 128K Tokens)</text>
+  <polyline points="83.2,140.0 93.6,140.0 104.1,140.0 114.5,140.0 124.9,140.0 135.4,140.0 145.8,140.0 156.2,140.0 166.7,140.0 177.1,140.0 187.5,140.0 198.0,140.0 208.4,141.9 218.8,140.0 229.3,140.0 239.7,140.0 250.1,140.0 260.6,140.0 271.0,140.0 281.4,140.0 291.8,143.9 302.3,140.0 312.7,140.0 323.1,141.9 333.6,140.0 344.0,140.0 354.4,140.0 364.9,140.0 375.3,140.0 385.7,145.8 396.2,143.9 406.6,140.0 417.0,140.0 427.5,140.0 437.9,140.0 448.3,140.0 458.8,140.0 469.2,140.0 479.6,140.0 490.1,140.0 500.5,140.0 510.9,141.9 521.3,140.0 531.8,140.0 542.2,140.0 552.6,140.0 563.1,140.0 573.5,140.0 580.4,140.0" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,3"/>
+  <text x="576.4" y="132.0" font-size="11.2" font-weight="700" fill="#009E73" text-anchor="end">HOLD (g=1)</text>
+  <polyline points="83.2,140.0 93.6,147.7 104.1,143.9 114.5,140.0 124.9,145.8 135.4,140.0 145.8,140.0 156.2,140.0 166.7,140.0 177.1,147.7 187.5,145.8 198.0,140.0 208.4,141.9 218.8,140.0 229.3,140.0 239.7,140.0 250.1,140.0 260.6,140.0 271.0,140.0 281.4,143.9 291.8,149.6 302.3,141.9 312.7,143.9 323.1,157.4 333.6,140.0 344.0,141.9 354.4,140.0 364.9,143.9 375.3,140.0 385.7,155.4 396.2,147.7 406.6,140.0 417.0,145.8 427.5,140.0 437.9,140.0 448.3,140.0 458.8,145.8 469.2,140.0 479.6,140.0 490.1,140.0 500.5,140.0 510.9,151.6 521.3,140.0 531.8,140.0 542.2,140.0 552.6,140.0 563.1,140.0 573.5,140.0 580.4,140.0" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="576.4" y="170.0" font-size="11.2" font-weight="700" fill="#0072B2" text-anchor="end">NOWRITE (beta=0)</text>
+  <polyline points="83.2,140.0 93.6,140.0 104.1,140.0 114.5,140.0 124.9,140.0 135.4,140.0 145.8,140.0 156.2,140.0 166.7,140.0 177.1,140.0 187.5,140.0 198.0,140.0 208.4,140.0 218.8,140.0 229.3,140.0 239.7,140.0 250.1,140.0 260.6,140.0 271.0,140.0 281.4,140.0 291.8,140.0 302.3,140.0 312.7,140.0 323.1,140.0 333.6,140.0 344.0,140.0 354.4,140.0 364.9,140.0 375.3,140.0 385.7,140.0 396.2,140.0 406.6,140.0 417.0,140.0 427.5,140.0 437.9,140.0 448.3,140.0 458.8,140.0 469.2,140.0 479.6,140.0 490.1,140.0 500.5,140.0 510.9,140.0 521.3,140.0 531.8,140.0 542.2,140.0 552.6,140.0 563.1,140.0 573.5,140.0 580.4,140.0" fill="none" stroke="#56B4E9" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,2"/>
+  <text x="576.4" y="187.0" font-size="11.2" font-weight="700" fill="#56B4E9" text-anchor="end">ALU NOOP</text>
+  <rect x="620.0" y="74.0" width="578.0" height="386.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="634.0" y="98.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">B. Continuous RMT-LoRA Updates (1,679 Chunks)</text>
+  <text x="634.0" y="117.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="start">Update every chunk: mean ||Δm||/||m||=0.167, final cos(m_t,m_0)=0.0070</text>
+  <line x1="674.0" y1="410.0" x2="1178.0" y2="410.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="666.0" y="414.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">0.00</text>
+  <line x1="674.0" y1="342.5" x2="1178.0" y2="342.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="666.0" y="346.5" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">0.25</text>
+  <line x1="674.0" y1="275.0" x2="1178.0" y2="275.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="666.0" y="279.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">0.50</text>
+  <line x1="674.0" y1="207.5" x2="1178.0" y2="207.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="666.0" y="211.5" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">0.75</text>
+  <line x1="674.0" y1="140.0" x2="1178.0" y2="140.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="666.0" y="144.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="end">1.00</text>
+  <text x="674.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">0</text>
+  <text x="800.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">419</text>
+  <text x="926.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">839</text>
+  <text x="1052.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">1259</text>
+  <text x="1178.0" y="429.0" font-size="11.2" font-weight="400" fill="#4A5568" text-anchor="middle">1679</text>
+  <text x="926.0" y="449.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="middle">Ingested Chunk Index (0 → 128K Tokens)</text>
+  <polyline points="679.1,407.5 689.3,408.1 699.5,408.1 709.7,408.0 719.9,408.0 730.1,408.1 740.3,408.1 750.5,408.1 760.8,408.0 771.0,408.0 781.2,408.1 791.4,408.1 801.6,408.1 811.8,408.1 822.0,408.1 832.2,408.1 842.4,408.1 852.6,408.1 862.8,408.1 873.0,408.1 883.2,408.1 893.4,408.1 903.6,408.1 913.8,408.1 924.0,408.1 934.3,408.0 944.5,408.1 954.7,408.1 964.9,408.0 975.1,408.1 985.3,408.1 995.5,408.1 1005.7,408.1 1015.9,408.1 1026.1,408.1 1036.3,408.1 1046.5,408.1 1056.7,408.1 1066.9,408.1 1077.1,408.1 1087.3,408.1 1097.6,408.0 1107.8,408.1 1118.0,408.1 1128.2,408.1 1138.4,408.1 1148.6,408.1 1158.8,408.1 1169.0,408.1 1176.0,408.0" fill="none" stroke="#D55E00" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1172.0" y="376.0" font-size="11.2" font-weight="700" fill="#D55E00" text-anchor="end">RMT cos(m_t, m_0) [init prompt]</text>
+  <polyline points="679.1,356.0 689.3,363.2 699.5,365.6 709.7,365.6 719.9,367.7 730.1,366.3 740.3,368.3 750.5,363.4 760.8,367.8 771.0,367.5 781.2,360.7 791.4,363.5 801.6,365.7 811.8,370.5 822.0,361.1 832.2,365.0 842.4,360.5 852.6,360.4 862.8,366.8 873.0,364.1 883.2,365.2 893.4,365.0 903.6,362.7 913.8,365.3 924.0,367.3 934.3,368.0 944.5,363.0 954.7,361.0 964.9,365.7 975.1,365.8 985.3,368.7 995.5,363.8 1005.7,366.0 1015.9,362.5 1026.1,364.1 1036.3,364.8 1046.5,363.5 1056.7,364.1 1066.9,369.0 1077.1,365.6 1087.3,362.0 1097.6,366.0 1107.8,366.7 1118.0,367.2 1128.2,368.4 1138.4,365.4 1148.6,363.8 1158.8,363.6 1169.0,366.6 1176.0,365.9" fill="none" stroke="#E69F00" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,3"/>
+  <text x="1172.0" y="351.9" font-size="11.2" font-weight="700" fill="#E69F00" text-anchor="end">RMT ||Δm_t|| / ||m_t||</text>
+  <polyline points="679.2,410.0 689.6,402.3 700.1,406.1 710.5,410.0 720.9,404.2 731.4,410.0 741.8,410.0 752.2,410.0 762.7,410.0 773.1,402.3 783.5,404.2 794.0,410.0 804.4,408.1 814.8,410.0 825.3,410.0 835.7,410.0 846.1,410.0 856.6,410.0 867.0,410.0 877.4,406.1 887.8,400.4 898.3,408.1 908.7,406.1 919.1,392.6 929.6,410.0 940.0,408.1 950.4,410.0 960.9,406.1 971.3,410.0 981.7,394.6 992.2,402.3 1002.6,410.0 1013.0,404.2 1023.5,410.0 1033.9,410.0 1044.3,410.0 1054.8,404.2 1065.2,410.0 1075.6,410.0 1086.1,410.0 1096.5,410.0 1106.9,398.4 1117.3,410.0 1127.8,410.0 1138.2,410.0 1148.6,410.0 1159.1,410.0 1169.5,410.0 1176.4,410.0" fill="none" stroke="#0072B2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1172.4" y="395.0" font-size="11.2" font-weight="700" fill="#0072B2" text-anchor="end">RegisterLoRA write rate</text>
 </svg>

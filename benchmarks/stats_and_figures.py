@@ -105,10 +105,10 @@ def _circle(cx: float, cy: float, r: float, fill: str, stroke: str = "#FFFFFF", 
 
 
 def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Dict[str, Any]) -> Path:
-    W, H = 1280, 690
+    W, H = 1280, 710
     out = _svg_open(W, H, "RegisterLoRA 2K to 128K Horizon Scaling and O(1) State Footprint")
     out.append(_text(24, 34, "Figure 1: Horizon Extrapolation (2K → 128K) & O(1) Working-Memory Footprint Across Frozen LLMs", size=17, weight="700"))
-    out.append(_text(24, 54, "All learned adapters trained on ~1.2K–2K streams under matched multi-query supervision and evaluated zero-shot out to 128K tokens.", size=12, fill=PAL["muted"]))
+    out.append(_text(24, 54, "Trained at ~1.2K–2K tokens under matched multi-query supervision and evaluated zero-shot to 128K. Capped completed/planned counts noted.", size=12, fill=PAL["muted"]))
 
     def draw_horizon_panel(
         px: float,
@@ -126,22 +126,22 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
         extra_note: Optional[Tuple[str, str]] = None,
     ) -> None:
         out.append(_rect(px, py, pw, ph, fill=PAL["panel"], stroke="#CBD5E1", sw=1.0, rx=8))
-        out.append(_text(px + 14, py + 24, title, size=13, weight="700"))
-        out.append(_text(px + 14, py + 40, subtitle, size=10.5, fill=PAL["muted"]))
+        out.append(_text(px + 12, py + 24, title, size=13, weight="700"))
+        out.append(_text(px + 12, py + 41, subtitle, size=11.5, fill=PAL["muted"]))
 
-        gx0, gy0 = px + 52, py + 56
-        gw, gh = pw - 70, ph - 98
+        gx0, gy0 = px + 54, py + 58
+        gw, gh = pw - 72, ph - 102
         for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
             yy = gy0 + gh * (1.0 - frac)
             out.append(_line(gx0, yy, gx0 + gw, yy, stroke=PAL["grid"], sw=1.0))
-            out.append(_text(gx0 - 8, yy + 4, f"{int(y_max * frac)}", size=10.5, fill=PAL["muted"], anchor="end"))
-        out.append(_text(px + 15, gy0 + gh / 2, y_label, size=10.5, fill=PAL["muted"], anchor="middle", rotate=-90))
+            out.append(_text(gx0 - 8, yy + 4, f"{int(y_max * frac)}", size=11.5, fill=PAL["muted"], anchor="end"))
+        out.append(_text(px + 15, gy0 + gh / 2, y_label, size=11.5, fill=PAL["muted"], anchor="middle", rotate=-90))
 
         n_x = len(x_labels)
         xs = [gx0 + gw * (i / max(n_x - 1, 1)) for i in range(n_x)]
         for x, lbl in zip(xs, x_labels):
             out.append(_line(x, gy0, x, gy0 + gh, stroke="#EDF2F7", sw=1.0))
-            out.append(_text(x, gy0 + gh + 18, lbl, size=10.2, weight="600", fill=PAL["ink"], anchor="middle"))
+            out.append(_text(x, gy0 + gh + 19, lbl, size=11.5, weight="600", fill=PAL["ink"], anchor="middle"))
 
         for label, color, dash, vals in series:
             pts: List[Tuple[float, float]] = []
@@ -156,13 +156,13 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
             if color == PAL["reg"] and pts:
                 last_v = [v for v in vals if v is not None][-1]
                 txt = reg_end_note if reg_end_note else f"{last_v:.1f}%"
-                out.append(_text(pts[-1][0] + 2, pts[-1][1] + reg_end_yoff, txt, size=10.5, weight="700", fill=color, anchor="end"))
+                out.append(_text(pts[-1][0] + 2, pts[-1][1] + reg_end_yoff, txt, size=11.5, weight="700", fill=color, anchor="end"))
             elif color == PAL["fullkv"] and vals and vals[-1] is None and len(pts) >= 2:
-                out.append(_text(xs[-1] + 2, gy0 + gh - 8, "Full-KV: OOM (0/10)", size=9.8, weight="700", fill=color, anchor="end"))
+                out.append(_text(xs[-1] + 2, gy0 + gh - 8, "Full-KV: OOM (0/10)", size=11.5, weight="700", fill=color, anchor="end"))
 
         if extra_note is not None:
             ntxt, ncol = extra_note
-            out.append(_text(xs[-1] + 2, gy0 + 18, ntxt, size=9.8, weight="700", fill=ncol, anchor="end"))
+            out.append(_text(xs[-1] + 2, gy0 + 18, ntxt, size=11.5, weight="700", fill=ncol, anchor="end"))
 
     rem = conf.get("remediation_v2", {})
 
@@ -196,10 +196,10 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
         ("Stock 7B Full-KV", PAL["stock"], "1,3", _vals_from(qa1_st_d, hz_pub)),
     ]
     draw_horizon_panel(
-        24, 72, 396, 304,
+        24, 72, 396, 308,
         "A. Official BABILong qa1 (Entity Overwrite)",
-        "Qwen2.5-7B · PG19 Books · Matched Multi-Query (qa7 in Table 2)",
-        hz_pub_lbl, babi_series, reg_end_note="56.0% (28/50)", reg_end_yoff=18.0,
+        "7.6B · MQ · Caps: 64K FK 4/20, 128K RMT 2/25",
+        hz_pub_lbl, babi_series, reg_end_note="56.0% (28/50)", reg_end_yoff=19.0,
     )
 
     # Panel B: Custom RULER-Style VT (6 measured horizons: 3.3K .. 128.4K, matched multi-query!)
@@ -226,9 +226,9 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
         ("Stock 7B Full-KV", PAL["stock"], "1,3", _vals_from(vt_st_d, hz_vt)),
     ]
     draw_horizon_panel(
-        442, 72, 396, 304,
+        442, 72, 396, 308,
         "B. Custom RULER-Style VT (2–4 Vars, 1–3 Hops)",
-        "Qwen2.5-7B · Matched Multi-Query · True 128.4K Split",
+        "7.6B · MQ · True 128.4K (64K FK 5/20, RMT 2/25)",
         hz_vt_lbl, ruler_series, reg_end_note="20.0% (10/50)",
     )
 
@@ -249,37 +249,36 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
         ("Rolling /compact", PAL["compact"], "4,4", _prose_vals(ref_p.get("rolling_compact", {}))),
     ]
     draw_horizon_panel(
-        860, 72, 396, 304,
+        860, 72, 396, 308,
         "C. Issue-State Tracking (SWE-bench Prose)",
-        "Qwen3.5-0.8B · *2K–32K ckpt selection; Full-KV 128K = 0/2",
+        "0.8B · *2K–32K ckpt sel.; FK 128K: 0/2 (2/3)",
         hz_pr_lbl, prose_series, y_label="Exact Both (%)", y_max=80.0,
         reg_end_note="30.0% (6/20)",
-        extra_note=("Full-KV 128K: 0/2 (cap)", PAL["fullkv"]),
+        extra_note=("Full-KV 128K: 0/2 (2/3 cap)", PAL["fullkv"]),
     )
 
     # Bottom Panel D: Log-Scale Persistent State Footprint (4K -> 128K on Qwen2.5-7B-Instruct)
-    px, py, pw, ph = 24, 396, 1232, 236
+    px, py, pw, ph = 24, 400, 1232, 246
     out.append(_rect(px, py, pw, ph, fill=PAL["panel"], stroke="#CBD5E1", sw=1.0, rx=8))
     out.append(_text(px + 14, py + 24, "D. Persistent Working-Memory State Footprint vs Context Horizon (Log10 Scale, Qwen2.5-7B-Instruct)", size=13, weight="700"))
-    out.append(_text(px + 14, py + 41, "RegisterLoRA stays O(1) at 16.04 KiB (set/count) or 32.04 KiB (KV overwrite) — 229,068× (32 KiB) to 457,523× (16 KiB) smaller than 7.00 GiB Full-KV.", size=10.5, fill=PAL["muted"]))
+    out.append(_text(px + 14, py + 43, "RegisterLoRA stays O(1) at 16.04 KiB (set/count) or 32.04 KiB (KV overwrite) — 229,068× (32 KiB) to 457,523× (16 KiB) smaller than 7.00 GiB Full-KV.", size=11.5, fill=PAL["muted"]))
 
-    gx0, gy0, gw, gh = px + 92, py + 58, pw - 365, ph - 98
+    gx0, gy0, gw, gh = px + 92, py + 60, pw - 420, ph - 102
     log_min, log_max = 1.0, 7.0
     ticks = [(1.0, "10 KiB"), (2.0, "100 KiB"), (3.0, "1 MiB"), (4.0, "10 MiB"), (5.0, "100 MiB"), (6.0, "1 GiB"), (7.0, "10 GiB")]
     for lv, lbl in ticks:
         yy = gy0 + gh * (1.0 - (lv - log_min) / (log_max - log_min))
         out.append(_line(gx0, yy, gx0 + gw, yy, stroke=PAL["grid"], sw=1.0))
-        out.append(_text(gx0 - 10, yy + 4, lbl, size=10, fill=PAL["muted"], anchor="end", mono=True))
+        out.append(_text(gx0 - 10, yy + 4, lbl, size=11.5, fill=PAL["muted"], anchor="end", mono=True))
 
     tok_horizons = [4096, 16384, 32768, 65536, 131072]
     xs = [gx0 + gw * (i / 4.0) for i in range(5)]
     for x, lbl in zip(xs, ("4K", "16K", "32K", "64K", "128K")):
-        out.append(_text(x, gy0 + gh + 18, lbl, size=10.5, weight="600", anchor="middle"))
+        out.append(_text(x, gy0 + gh + 19, lbl, size=11.5, weight="600", anchor="middle"))
 
-    # Exact Qwen2.5-7B bf16 KV cache formula: 28L * 2(K,V) * 4 kv_heads * 128 head_dim * 2 B = 56 KiB/tok (131,072 tok = 7.00 GiB)
     kv_kib = [t * 56.0 for t in tok_horizons]
-    slide_kib = [min(t, 4096) * 56.0 for t in tok_horizons]  # theoretical 4,096-token window = 224 MiB (3,840 doc tok ~= 212-213 MiB)
-    rmt_kib = [112.0] * 5  # bf16 boundary representation (224 KiB live fp32 tensor)
+    slide_kib = [min(t, 4096) * 56.0 for t in tok_horizons]
+    rmt_kib = [112.0] * 5
     reg32_kib = [32.04] * 5
     reg16_kib = [16.04] * 5
 
@@ -291,21 +290,21 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
         out.append(_polyline(pts, stroke=color, sw=2.6 if color == PAL["reg"] else 2.0, dash=dash))
         for x, yy in pts:
             out.append(_circle(x, yy, 3.8, fill=color))
-        out.append(_text(pts[-1][0] + 10, pts[-1][1] + y_off, label, size=10, weight="700", fill=color))
+        out.append(_text(pts[-1][0] + 10, pts[-1][1] + y_off, label, size=11.5, weight="700", fill=color))
 
     _plot_log(kv_kib, PAL["fullkv"], "6,3", "Full-KV (theor. 128K): 7.00 GiB", y_off=4)
     _plot_log(slide_kib, PAL["slide"], "2,3", "Sliding-4K (theor. 4,096 tok): 224 MiB", y_off=4)
-    _plot_log(rmt_kib, PAL["rmt"], "4,3", "RMT-LoRA (bf16 boundary): 112 KiB", y_off=0)
+    _plot_log(rmt_kib, PAL["rmt"], "4,3", "RMT-LoRA (bf16 boundary): 112 KiB", y_off=-3)
     _plot_log(reg32_kib, PAL["reg"], "", "RegisterLoRA (d_v=8): 32.04 KiB", y_off=2)
-    _plot_log(reg16_kib, PAL["reg_light"], "2,2", "RegisterLoRA (d_v=4): 16.04 KiB", y_off=12)
+    _plot_log(reg16_kib, PAL["reg_light"], "2,2", "RegisterLoRA (d_v=4): 16.04 KiB", y_off=14)
 
     # Legend bar at bottom
-    ly = 664
+    ly = 682
     leg_items = [
-        ("RegisterLoRA (Zero-KV, 16–32 KiB)", PAL["reg"], ""),
-        ("Full-KV MatchedLoRA", PAL["fullkv"], "6,3"),
-        ("RMT-LoRA (M=16, 112 KiB)", PAL["rmt"], "4,3"),
-        ("Sliding-4K (3,840-tok tail)", PAL["slide"], "2,3"),
+        ("RegisterLoRA (16–32 KiB)", PAL["reg"], ""),
+        ("Full-KV LoRA", PAL["fullkv"], "6,3"),
+        ("RMT-LoRA (112 KiB)", PAL["rmt"], "4,3"),
+        ("Sliding-4K", PAL["slide"], "2,3"),
         ("Rolling /compact", PAL["compact"], "4,4"),
         ("Stock 7B Full-KV", PAL["stock"], "1,3"),
     ]
@@ -313,8 +312,8 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
     for lbl, col, da in leg_items:
         out.append(_line(lx, ly - 4, lx + 24, ly - 4, stroke=col, sw=2.6, dash=da))
         out.append(_circle(lx + 12, ly - 4, 3.5, fill=col))
-        out.append(_text(lx + 30, ly, lbl, size=10.5, weight="600", fill=PAL["ink"]))
-        lx += max(150, int(len(lbl) * 6.7 + 44))
+        out.append(_text(lx + 30, ly, lbl, size=11.5, weight="600", fill=PAL["ink"]))
+        lx += max(165, int(len(lbl) * 7.2 + 44))
 
     out.append("</svg>")
     FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -329,16 +328,16 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
 
 
 def generate_fig2_architecture(conf: Optional[Dict[str, Any]] = None) -> Path:
-    W, H = 1220, 510
+    W, H = 1220, 540
     out = _svg_open(W, H, "RegisterLoRA Architecture Block Diagram")
     out.append(_text(24, 34, "Figure 2: RegisterLoRA — Fixed-Size Dual-Bank Working Memory (16.04 KiB / 32.04 KiB) on Frozen LLMs", size=16.5, weight="700"))
     out.append(_text(24, 54, "Zero base weights mutated · Exact 0.000000 step-0 logit parity · Base KV evicted at every chunk boundary.", size=12, fill=PAL["muted"]))
 
     def box(x: float, y: float, w: float, h: float, title: str, lines: List[str], fill: str, stroke: str, title_fill: str = PAL["ink"]) -> None:
         out.append(_rect(x, y, w, h, fill=fill, stroke=stroke, sw=1.8, rx=9))
-        out.append(_text(x + w / 2, y + 22, title, size=12, weight="700", fill=title_fill, anchor="middle"))
+        out.append(_text(x + w / 2, y + 23, title, size=12.5, weight="700", fill=title_fill, anchor="middle"))
         for i, ln in enumerate(lines):
-            out.append(_text(x + w / 2, y + 40 + i * 16, ln, size=10.2, fill=PAL["muted"], anchor="middle"))
+            out.append(_text(x + w / 2, y + 43 + i * 17.5, ln, size=11.2, fill=PAL["muted"], anchor="middle"))
 
     def arrow(x1: float, y1: float, x2: float, y2: float, col: str = PAL["ink"], dash: str = "") -> None:
         da = f' stroke-dasharray="{dash}"' if dash else ""
@@ -361,88 +360,88 @@ def generate_fig2_architecture(conf: Optional[Dict[str, Any]] = None) -> Path:
     span_x = n7b / max(n08, 1e-6)
 
     # 1. Chunk Input & Frozen Prefix
-    box(24, 155, 172, 130, "Chunk c (Zero-KV)", [
+    box(20, 155, 174, 140, "Chunk c (Zero-KV)", [
         "Fresh local KV cache",
         "Base KV evicted at",
         "chunk boundary",
-        "Frozen Prefix L0..L_tap-1",
-        "Qwen3.5 / Granite / 7.6B",
+        "Frozen L0..L_tap-1",
+        "Qwen3.5/Granite/7B",
     ], "#F1F5F9", "#64748B")
 
     # 2. BackboneAdapter unit-L2
-    box(226, 155, 164, 130, "BackboneAdapter", [
+    box(220, 155, 168, 140, "BackboneAdapter", [
         "Input LN + per-token",
         "unit-L2 norm scaling",
-        f"Bridges {span_x:.1f}x norm gap",
-        f"({n08:.1f} / {ngr:.0f} / {n7b:.0f})",
-        "x_L0 (lex) & x_tap (sem)",
+        f"Bridges {span_x:.1f}x span",
+        f"({n08:.1f}/{ngr:.0f}/{n7b:.0f})",
+        "x_L0 & x_tap (fp32)",
     ], "#EFF6FF", PAL["reg"], PAL["reg"])
-    arrow(196, 220, 224, 220)
+    arrow(194, 225, 218, 225)
 
     # 3A. Key Pooler (Top)
-    box(422, 76, 232, 130, "2-Smooth + 2-Span Key Pooler", [
-        "Token attn alpha_h(x_tap) -> x_L0",
-        "Pairwise products at lags 1, 2, 3",
-        "Frozen QR (128d) + Bochner RFF (128d)",
-        "Unit key k_c in S^255 (4 heads)",
-        "Optional dual (k_r, k_w) [Torch]",
+    box(416, 74, 238, 142, "2-Smooth + 2-Span Key Pooler", [
+        "Attn alpha_h(x_tap) -> x_L0",
+        "Pairwise products (lags 1,2,3)",
+        "Frozen QR (128) + RFF (128)",
+        "Unit key k_c in S^255 (4h)",
+        "Dual (k_r, k_w) [Torch 128K]",
     ], "#F0F9FF", PAL["reg"], PAL["reg"])
 
     # 3B. Semantic Pooler (Bottom)
-    box(422, 250, 232, 108, "5-View ChunkSemanticPooler", [
+    box(416, 256, 238, 120, "5-View ChunkSemanticPooler", [
         "Tap bottleneck (d_bot = 24)",
-        "mean, max, min + 2 salient heads",
-        "u_sem in R^120 (layer-normed)",
-        "Zero domain keywords / regexes",
+        "mean/max/min + 2 salient",
+        "u_sem in R^120 (LN)",
+        "Zero regexes / keywords",
     ], "#F8FAFC", "#475569")
 
-    arrow(390, 195, 420, 145, PAL["reg"])
-    arrow(390, 245, 420, 295)
+    arrow(388, 198, 414, 148, PAL["reg"])
+    arrow(388, 252, 414, 305)
 
     # 4A. Bank 2: AssocDeltaMemory
-    box(688, 76, 248, 154, "Bank 2: AssocDeltaMemory", [
-        "M_t in fp32[4, d_v, 256] (16/32 KiB)",
-        "D = g*M_{t-1}, g in {0,1}, beta in {0,1,2}",
-        "M_t = D + beta(m_er*v_act - Dk)k^T",
-        "Canonical v (d_v=4) or learned v (d_v=8)",
-        "Copy gate c_copy (Torch 128K mode)",
+    box(682, 74, 254, 166, "Bank 2: AssocDeltaMemory", [
+        "M_t in fp32[4,d_v,256] (16/32K)",
+        "D=g*M_{t-1}, g in {0,1}, beta{0,1,2}",
+        "M_t = D + beta(m_er*v - Dk)k^T",
+        "Canonical v (d_v=4) / learned (8)",
+        "Soft/STE copy c_copy [128K]",
         "Frobenius occ ||M_t[h]||_F^2",
     ], "#E0F2FE", PAL["reg"], PAL["reg"])
 
     # 4B. Bank 1: DiscreteSymALU
-    box(688, 268, 248, 124, "Bank 1: DiscreteSymALU (40 B)", [
-        "h_alu in fp32[1, 10] (8 lin + 2 phase)",
-        "FiLM novelty gate (stop_grad B2)",
-        "5 discrete ops: NOOP/INC/DEC/RST/FLIP",
-        "h_t = a_t*h_{t-1} + c_t (|a_t| <= 1)",
-        "Periodic sin/cos phase readout",
+    box(682, 276, 254, 142, "Bank 1: DiscreteSymALU (40 B)", [
+        "h_alu in fp32[1,10] (8 lin+2 ph)",
+        "FiLM novelty gate (stop_grad)",
+        "5 ops: NOOP/INC/DEC/RST/FLIP",
+        "h_t = a_t*h_{t-1} + c_t (unclamped)",
+        "Bounded tanh & sin/cos readout",
     ], "#FFF7ED", PAL["rmt"], PAL["rmt"])
 
-    arrow(654, 140, 686, 140, PAL["reg"])
-    arrow(654, 290, 686, 185)
-    arrow(654, 315, 686, 315)
-    arrow(812, 230, 812, 266, PAL["rmt"], dash="4,3")
-    out.append(_text(820, 252, "stop_grad(novelty)", size=9.5, fill=PAL["rmt"], mono=True))
+    arrow(654, 145, 680, 145, PAL["reg"])
+    arrow(654, 295, 680, 188)
+    arrow(654, 325, 680, 325)
+    arrow(809, 240, 809, 274, PAL["rmt"], dash="4,3")
+    out.append(_text(818, 261, "stop_grad(nov)", size=11.2, fill=PAL["rmt"], mono=True))
 
     # 5. Readout & Frozen Suffix
-    box(970, 122, 226, 206, "Readout & ContextGatedReadBack", [
-        "z_mem in R^52 (d_v=4) / R^68 (d_v=8):",
-        "s_alu(20), 3r_q, 4||r||, 4p_q, occ(M)",
+    box(964, 108, 236, 232, "Readout & ContextGatedRB", [
+        "z_mem in R^52 (4) / R^68 (8):",
+        "s_alu, 3r_q, 4*r_norm, 4p_q",
+        "r_norm=max(sqrt(||r||^2+1e-4)-.01,0)",
+        "occ: 24tanh(o/24), 3tanh(o/2)",
         "SymComputeSlot(z_mem) [56h]",
-        "Context-gated ReadBack (L_rb, norm)",
-        "Zero-init W_down => exact 0.000000",
-        "step-0 diff vs frozen stock",
-        "Causal prefix readout for LM NLL",
+        "Zero-init W_down => 0.000000",
+        "Causal prefix readout (LM)",
         "Frozen Suffix -> Final Logits",
     ], "#ECFDF5", PAL["fullkv"], PAL["fullkv"])
 
-    arrow(936, 160, 968, 195, PAL["reg"])
-    arrow(936, 320, 968, 265, PAL["rmt"])
+    arrow(936, 165, 962, 195, PAL["reg"])
+    arrow(936, 330, 962, 275, PAL["rmt"])
 
     # Persistent O(1) State Capsule at bottom
-    out.append(_rect(240, 420, 820, 64, fill="#0F172A", stroke=PAL["reg"], sw=2.0, rx=10))
-    out.append(_text(650, 444, "Fixed-Size O(1) SymState Carried Across Chunks (.safetensors, 16,780 B on disk for d_v=4)", size=12, weight="700", fill="#FFFFFF", anchor="middle"))
-    out.append(_text(650, 466, "d_v=4: 16,428 B (16.04 KiB, MLX & PyTorch)  |  d_v=8 Overwrite/Copy: 32,812 B (32.04 KiB, PyTorch)", size=10.2, fill="#93C5FD", anchor="middle", mono=True))
+    out.append(_rect(210, 446, 860, 68, fill="#0F172A", stroke=PAL["reg"], sw=2.0, rx=10))
+    out.append(_text(640, 472, "Fixed-Size O(1) SymState Carried Across Chunks (.safetensors, 16,780 B on disk for d_v=4)", size=12.5, weight="700", fill="#FFFFFF", anchor="middle"))
+    out.append(_text(640, 496, "d_v=4: 16,428 B (16.04 KiB, MLX & PyTorch)  |  d_v=8 Overwrite/Copy: 32,812 B (32.04 KiB, PyTorch)", size=11.2, fill="#93C5FD", anchor="middle", mono=True))
 
     out.append("</svg>")
     FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -457,7 +456,7 @@ def generate_fig2_architecture(conf: Optional[Dict[str, Any]] = None) -> Path:
 
 
 def generate_fig3_scale_and_baselines(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Dict[str, Any]) -> Path:
-    W, H = 1220, 530
+    W, H = 1220, 540
     out = _svg_open(W, H, "Multi-Backbone Coding Compaction OOD-Long and Recurrent/SSM Baselines")
     out.append(_text(24, 34, "Figure 3: Multi-Backbone OOD-Long Coding Compaction (0.8B / 2.5B / 7.6B) & Recurrent/SSM Baselines", size=16.5, weight="700"))
     out.append(_text(24, 54, "24–36 turns (~3K–4K tokens), unseen filenames & extensions (.go/.cpp). 3-seed mean ± std on 0.8B & 7.6B; single-seed v4.1 on Granite-3.1-2B.", size=11.5, fill=PAL["muted"]))
@@ -520,21 +519,21 @@ def generate_fig3_scale_and_baselines(conf: Dict[str, Any], sdk: Dict[str, Any],
         ),
     ]
 
-    pw, ph = 378, 422
+    pw, ph = 378, 434
     for idx, (title, sub, bars, pstats, cci) in enumerate(panels):
         px = 24 + idx * 397
         py = 76
         out.append(_rect(px, py, pw, ph, fill=PAL["panel"], stroke="#CBD5E1", sw=1.0, rx=8))
-        out.append(_text(px + 14, py + 24, title, size=12.5, weight="700"))
-        out.append(_text(px + 14, py + 41, sub, size=10.5, fill=PAL["muted"]))
+        out.append(_text(px + 12, py + 24, title, size=12.5, weight="700"))
+        out.append(_text(px + 12, py + 42, sub, size=11.2, fill=PAL["muted"]))
 
-        gx0, gy0, gw, gh = px + 46, py + 64, pw - 62, ph - 148
+        gx0, gy0, gw, gh = px + 46, py + 66, pw - 60, ph - 156
         for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
             yy = gy0 + gh * (1.0 - frac)
             out.append(_line(gx0, yy, gx0 + gw, yy, stroke=PAL["grid"], sw=1.0))
-            out.append(_text(gx0 - 7, yy + 4, f"{int(100*frac)}", size=10, fill=PAL["muted"], anchor="end"))
+            out.append(_text(gx0 - 7, yy + 4, f"{int(100*frac)}", size=11.2, fill=PAL["muted"], anchor="end"))
         if idx == 0:
-            out.append(_text(px + 14, gy0 + gh / 2, "OOD-Long Exact All (%)", size=10.5, fill=PAL["muted"], anchor="middle", rotate=-90))
+            out.append(_text(px + 14, gy0 + gh / 2, "OOD-Long Exact All (%)", size=11.5, fill=PAL["muted"], anchor="middle", rotate=-90))
 
         n_b = len(bars)
         slot_w = gw / n_b
@@ -551,12 +550,12 @@ def generate_fig3_scale_and_baselines(conf: Dict[str, Any], sdk: Dict[str, Any],
                 out.append(_line(cx - 5, ey_top, cx + 5, ey_top, stroke=PAL["ink"], sw=1.8))
                 out.append(_line(cx - 5, ey_bot, cx + 5, ey_bot, stroke=PAL["ink"], sw=1.8))
                 val_txt = f"{val:.1f}±{sd:.1f}"
-                out.append(_text(cx, ey_top - 6, val_txt, size=9.5, weight="700", fill=col, anchor="middle"))
+                out.append(_text(cx, ey_top - 6, val_txt, size=11.2, weight="700", fill=col, anchor="middle"))
             else:
-                out.append(_text(cx, by - 6, f"{val:.1f}%", size=10, weight="700", fill=col, anchor="middle"))
+                out.append(_text(cx, by - 6, f"{val:.1f}%", size=11.2, weight="700", fill=col, anchor="middle"))
 
             for li, part in enumerate(lbl.split("\n")):
-                out.append(_text(cx, gy0 + gh + 16 + li * 13, part, size=9.5, weight="600", fill=PAL["ink"], anchor="middle"))
+                out.append(_text(cx, gy0 + gh + 16 + li * 14, part, size=11.2, weight="600", fill=PAL["ink"], anchor="middle"))
 
         if pstats:
             fk = pstats.get("register_vs_full_kv_pooled300", {})
@@ -564,15 +563,15 @@ def generate_fig3_scale_and_baselines(conf: Dict[str, Any], sdk: Dict[str, Any],
             ci_str = (
                 f"[{cci['ci95_low_pp']:+.1f},{cci['ci95_high_pp']:+.1f}]"
                 if cci
-                else f"p={fk.get('mcnemar_p', 1):.2e}"
+                else f"p={fk.get('mcnemar_p', 1):.1e}"
             )
-            note1 = f"vs Full-KV: {fk.get('delta_pp', 0):+.1f} pp (ep-CI {ci_str})"
-            note2 = f"vs RMT-LoRA: {rm.get('delta_pp', 0):+.1f} pp (pooled p={rm.get('mcnemar_p', 1):.2e})"
-            out.append(_text(px + 14, py + ph - 28, note1, size=9.2, fill=PAL["reg"], mono=True))
-            out.append(_text(px + 14, py + ph - 12, note2, size=9.2, fill=PAL["rmt"], mono=True))
+            note1 = f"vs FK: {fk.get('delta_pp', 0):+.1f}pp CI{ci_str}"
+            note2 = f"vs RMT: {rm.get('delta_pp', 0):+.1f}pp (p={rm.get('mcnemar_p', 1):.1e})"
+            out.append(_text(px + 12, py + ph - 30, note1, size=11.2, fill=PAL["reg"], mono=True))
+            out.append(_text(px + 12, py + ph - 12, note2, size=11.2, fill=PAL["rmt"], mono=True))
         elif idx == 1:
-            out.append(_text(px + 14, py + ph - 28, "Dirty Acc: 100.0% (100/100) vs 89.0% Full-KV", size=9.2, fill=PAL["reg"], mono=True))
-            out.append(_text(px + 14, py + ph - 12, f"Causal Live ΔNLL: {gran_live_causal:+.3f} (21,707x smaller)", size=9.2, fill=PAL["fullkv"], mono=True))
+            out.append(_text(px + 12, py + ph - 30, "Dirty: 100% vs 89% FK (21,707x)", size=11.2, fill=PAL["reg"], mono=True))
+            out.append(_text(px + 12, py + ph - 12, f"Causal Live ΔNLL: {gran_live_causal:+.3f}", size=11.2, fill=PAL["fullkv"], mono=True))
 
     out.append("</svg>")
     FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -587,10 +586,10 @@ def generate_fig3_scale_and_baselines(conf: Dict[str, Any], sdk: Dict[str, Any],
 
 
 def generate_fig4_gate_dynamics(conf: Dict[str, Any], sdk: Dict[str, Any]) -> Path:
-    W, H = 1220, 480
+    W, H = 1220, 490
     out = _svg_open(W, H, "Discrete Gate Selectivity vs Continuous RMT Drift over 128K Tokens")
     out.append(_text(24, 34, "Figure 4: Discrete Gate Selectivity vs. Continuous Soft-Prompt Drift Across a 128K Stream", size=16.5, weight="700"))
-    out.append(_text(24, 54, "Chunk-level telemetry on the first traced BABILong qa1 128K episode (Qwen2.5-7B-Instruct, 1,691 chunks).", size=12, fill=PAL["muted"]))
+    out.append(_text(24, 54, "First traced 128K BABILong qa1 stream (Qwen2.5-7B-Instruct): RegisterLoRA (1,691 chunks) vs RMT-LoRA (1,679 chunks).", size=12, fill=PAL["muted"]))
 
     babi_qa1 = conf.get("pillar3_babilong_128k", {}).get("tasks", {}).get("qa1", {})
     ruler = conf.get("pillar3_ruler_vt_128k", {})
@@ -611,72 +610,72 @@ def generate_fig4_gate_dynamics(conf: Dict[str, Any], sdk: Dict[str, Any]) -> Pa
         return pts
 
     # Panel A: RegisterLoRA head-averaged NOWRITE & HOLD selectivity
-    px, py, pw, ph = 24, 74, 578, 376
+    px, py, pw, ph = 24, 74, 578, 386
     out.append(_rect(px, py, pw, ph, fill=PAL["panel"], stroke="#CBD5E1", sw=1.0, rx=8))
-    out.append(_text(px + 14, py + 24, "A. RegisterLoRA Head-Level Discrete Gates (128K Stream)", size=13, weight="700"))
+    out.append(_text(px + 14, py + 24, "A. RegisterLoRA Head-Level Discrete Gates (1,691 Chunks)", size=13, weight="700"))
     nowrite_mean = 100.0 * sum(c["nowrite_frac"] for c in reg_trace) / max(len(reg_trace), 1) if reg_trace else 99.07
     hold_mean = 100.0 * sum(c["hold_frac"] for c in reg_trace) / max(len(reg_trace), 1) if reg_trace else 99.85
     all4_nw = 100.0 * sum(1 for c in reg_trace if c["nowrite_frac"] >= 0.999) / max(len(reg_trace), 1) if reg_trace else 97.34
-    out.append(_text(px + 14, py + 41, f"Head avg: NOWRITE={nowrite_mean:.2f}%, HOLD={hold_mean:.2f}% (all-4-head NOWRITE={all4_nw:.2f}%)", size=10.3, fill=PAL["muted"]))
+    out.append(_text(px + 14, py + 43, f"NOWRITE={nowrite_mean:.2f}%, HOLD={hold_mean:.2f}% (all-4: {all4_nw:.2f}%; occ mean 4.24, max 7.05)", size=11.2, fill=PAL["muted"]))
 
-    gx0, gy0, gw, gh = px + 52, py + 62, pw - 74, ph - 110
+    gx0, gy0, gw, gh = px + 54, py + 66, pw - 74, ph - 116
     for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
         yy = gy0 + gh * (1.0 - frac)
         out.append(_line(gx0, yy, gx0 + gw, yy, stroke=PAL["grid"], sw=1.0))
-        out.append(_text(gx0 - 8, yy + 4, f"{int(100*frac)}%", size=10, fill=PAL["muted"], anchor="end"))
+        out.append(_text(gx0 - 8, yy + 4, f"{int(100*frac)}%", size=11.2, fill=PAL["muted"], anchor="end"))
 
     max_c = max(len(reg_trace), 1)
     for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
         xx = gx0 + gw * frac
-        out.append(_text(xx, gy0 + gh + 18, f"{int(max_c * frac)}", size=10, fill=PAL["muted"], anchor="middle"))
-    out.append(_text(gx0 + gw / 2, gy0 + gh + 36, "Ingested Chunk Index (0 → 128K Tokens)", size=10.5, fill=PAL["muted"], anchor="middle"))
+        out.append(_text(xx, gy0 + gh + 19, f"{int(max_c * frac)}", size=11.2, fill=PAL["muted"], anchor="middle"))
+    out.append(_text(gx0 + gw / 2, gy0 + gh + 39, "Ingested Chunk Index (0 → 128K Tokens)", size=11.5, fill=PAL["muted"], anchor="middle"))
 
     for key, col, dash, lbl, y_shift in [
-        ("hold_frac", PAL["fullkv"], "5,3", "HOLD (g=1)", -7),
-        ("nowrite_frac", PAL["reg"], "", "NOWRITE (beta=0)", 28),
-        ("alu_noop_frac", PAL["reg_light"], "2,2", "ALU NOOP", 43),
+        ("hold_frac", PAL["fullkv"], "5,3", "HOLD (g=1)", -8),
+        ("nowrite_frac", PAL["reg"], "", "NOWRITE (beta=0)", 30),
+        ("alu_noop_frac", PAL["reg_light"], "2,2", "ALU NOOP", 47),
     ]:
         binned = _bin_series(reg_trace, key, n_bins=48)
         if binned:
             pts = [(gx0 + gw * (x / max_c), gy0 + gh * (1.0 - max(0.0, min(1.0, y)))) for x, y in binned]
             out.append(_polyline(pts, stroke=col, sw=2.4, dash=dash))
-            out.append(_text(pts[-1][0] - 4, pts[-1][1] + y_shift, lbl, size=10, weight="700", fill=col, anchor="end"))
+            out.append(_text(pts[-1][0] - 4, pts[-1][1] + y_shift, lbl, size=11.2, weight="700", fill=col, anchor="end"))
 
     # Panel B: RMT-LoRA Continuous Step Updates vs RegisterLoRA Write Rate
     px2 = 620
     out.append(_rect(px2, py, pw, ph, fill=PAL["panel"], stroke="#CBD5E1", sw=1.0, rx=8))
-    out.append(_text(px2 + 14, py + 24, "B. Continuous RMT-LoRA Updates Across 128K", size=13, weight="700"))
+    out.append(_text(px2 + 14, py + 24, "B. Continuous RMT-LoRA Updates (1,679 Chunks)", size=13, weight="700"))
     mean_drift = sum(c["rel_step_drift"] for c in rmt_trace) / max(len(rmt_trace), 1) if rmt_trace else 0.167
     final_cos = rmt_trace[-1]["cos_init"] if rmt_trace else 0.007
-    out.append(_text(px2 + 14, py + 41, f"Non-zero update every chunk: mean ||Δm||/||m|| = {mean_drift:.3f}, final cos(m_t, m_0) = {final_cos:.4f}", size=10.3, fill=PAL["muted"]))
+    out.append(_text(px2 + 14, py + 43, f"Update every chunk: mean ||Δm||/||m||={mean_drift:.3f}, final cos(m_t,m_0)={final_cos:.4f}", size=11.2, fill=PAL["muted"]))
 
-    gx2 = px2 + 52
+    gx2 = px2 + 54
     for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
         yy = gy0 + gh * (1.0 - frac)
         out.append(_line(gx2, yy, gx2 + gw, yy, stroke=PAL["grid"], sw=1.0))
-        out.append(_text(gx2 - 8, yy + 4, f"{frac:.2f}", size=10, fill=PAL["muted"], anchor="end"))
+        out.append(_text(gx2 - 8, yy + 4, f"{frac:.2f}", size=11.2, fill=PAL["muted"], anchor="end"))
 
     max_r = max(len(rmt_trace), 1)
     for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
         xx = gx2 + gw * frac
-        out.append(_text(xx, gy0 + gh + 18, f"{int(max_r * frac)}", size=10, fill=PAL["muted"], anchor="middle"))
-    out.append(_text(gx2 + gw / 2, gy0 + gh + 36, "Ingested Chunk Index (0 → 128K Tokens)", size=10.5, fill=PAL["muted"], anchor="middle"))
+        out.append(_text(xx, gy0 + gh + 19, f"{int(max_r * frac)}", size=11.2, fill=PAL["muted"], anchor="middle"))
+    out.append(_text(gx2 + gw / 2, gy0 + gh + 39, "Ingested Chunk Index (0 → 128K Tokens)", size=11.5, fill=PAL["muted"], anchor="middle"))
 
     for key, col, dash, lbl, y_shift in [
-        ("cos_init", PAL["rmt"], "", "RMT cos(m_t, m_0) [init prompt]", -29),
-        ("rel_step_drift", PAL["ssm"], "5,3", "RMT ||Δm_t|| / ||m_t||", -12),
+        ("cos_init", PAL["rmt"], "", "RMT cos(m_t, m_0) [init prompt]", -32),
+        ("rel_step_drift", PAL["ssm"], "5,3", "RMT ||Δm_t|| / ||m_t||", -14),
     ]:
         binned = _bin_series(rmt_trace, key, n_bins=48)
         if binned:
             pts = [(gx2 + gw * (x / max_r), gy0 + gh * (1.0 - max(0.0, min(1.0, y)))) for x, y in binned]
             out.append(_polyline(pts, stroke=col, sw=2.4, dash=dash))
-            out.append(_text(pts[-1][0] - 4, pts[-1][1] + y_shift, lbl, size=10, weight="700", fill=col, anchor="end"))
+            out.append(_text(pts[-1][0] - 4, pts[-1][1] + y_shift, lbl, size=11.2, weight="700", fill=col, anchor="end"))
 
     write_binned = _bin_series(reg_trace, "write1_frac", n_bins=48)
     if write_binned:
         pts_w = [(gx2 + gw * (x / max_c), gy0 + gh * (1.0 - max(0.0, min(1.0, y)))) for x, y in write_binned]
         out.append(_polyline(pts_w, stroke=PAL["reg"], sw=2.2))
-        out.append(_text(pts_w[-1][0] - 4, pts_w[-1][1] - 14, "RegisterLoRA write rate", size=10, weight="700", fill=PAL["reg"], anchor="end"))
+        out.append(_text(pts_w[-1][0] - 4, pts_w[-1][1] - 15, "RegisterLoRA write rate", size=11.2, weight="700", fill=PAL["reg"], anchor="end"))
 
     out.append("</svg>")
     FIG_DIR.mkdir(parents=True, exist_ok=True)

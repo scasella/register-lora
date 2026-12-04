@@ -45,7 +45,7 @@ from benchmarks.baselines import (
     train_rmt_lora_torch,
 )
 from benchmarks.benchmarks_128k import (
-    babilong_episode_to_full_training,
+    babilong_episode_to_full_training_multi,
     babilong_episode_to_zero_kv,
     build_babilong_train_episodes,
     build_ruler_vt_datasets,
@@ -58,7 +58,7 @@ from benchmarks.benchmarks_128k import (
     load_general_mix_and_wikitext_eval,
     load_official_babilong_splits,
     paired_mcnemar_and_bootstrap,
-    ruler_episode_to_full_training,
+    ruler_episode_to_full_training_multi,
     ruler_episode_to_zero_kv,
     summarize_multiseed,
 )
@@ -85,7 +85,12 @@ GEN_PRESERVE_PATH = Path(os.environ.get("GENERAL_PRESERVE_JSONL", str(WORK_ROOT 
 
 
 def ensure_general_preserve_jsonl(path: Path) -> Path:
-    """Build `general_preserve.jsonl` from HuggingFace `Salesforce/wikitext` + `openai/gsm8k` if missing."""
+    """Build a fallback `general_preserve.jsonl` from HuggingFace `wikitext-2-raw-v1` (test) + `gsm8k` (test) if missing.
+
+    Note: Pass the pre-built corpus via `--general-preserve` to match original row order exactly;
+    otherwise this fallback builds a clean self-contained corpus from the same upstream splits
+    (`Salesforce/wikitext` test + `openai/gsm8k` test).
+    """
     if path.exists():
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +104,7 @@ def ensure_general_preserve_jsonl(path: Path) -> Path:
             rows.append({"source": "wiki", "text": t})
             if len(rows) >= 500:
                 break
-    gsm = load_dataset("openai/gsm8k", "main", split="train")
+    gsm = load_dataset("openai/gsm8k", "main", split="test")
     n_gsm = 0
     for r in gsm:
         rows.append(
@@ -116,7 +121,7 @@ def ensure_general_preserve_jsonl(path: Path) -> Path:
         if n_gsm >= 400:
             break
     path.write_text("\n".join(json.dumps(x) for x in rows) + "\n")
-    print(f"  [DataBuilder] Generated self-contained {path} ({len(rows)} rows from HF wikitext + gsm8k)", flush=True)
+    print(f"  [DataBuilder] Generated fallback {path} ({len(rows)} rows from HF wikitext/test + gsm8k/test)", flush=True)
     return path
 
 SEEDS = [101, 202, 303]
@@ -832,7 +837,7 @@ def run_pillar3_babilong(results: Dict[str, Any], tasks: Tuple[str, ...] = ("qa1
 
         train_eps = build_babilong_train_episodes(task=task, prose_chunks=train_prose, n_train=1200, seed=20261220 + (1 if task == "qa1" else 7))
         train_zkv = [babilong_episode_to_zero_kv(spec, tok, ep) for ep in train_eps]
-        train_full = [babilong_episode_to_full_training(spec, tok, ep) for ep in train_eps]
+        train_full = [seq for ep in train_eps for seq in babilong_episode_to_full_training_multi(spec, tok, ep)]
 
         task_res: Dict[str, Any] = p3b["tasks"].get(task, {})
 
@@ -925,21 +930,21 @@ def run_pillar3_babilong(results: Dict[str, Any], tasks: Tuple[str, ...] = ("qa1
             del rmt
             cleanup_torch()
 
-        # 3. MatchedLoRA (Sliding-4K & Full-KV) + Stock Qwen2.5-7B (Full-KV & Zero-KV)
+        # 3. MatchedLoRA (Sliding-4K & Full-KV, matched multi-query supervision) + Stock Qwen2.5-7B
         if "matched_lora_full_kv" not in task_res:
             ml = MatchedLoRATorch(hf_model, tokenizer=tok, target_params=n_reg_kv)
             tr = train_matched_lora_torch(
                 ml,
                 train_items=train_full,
                 gen_pool=gen_pool,
-                steps=220,
+                steps=280,
                 batch_size=4,
                 micro_batch_size=mb_7b,
                 lr=4e-4,
                 seed=2026321 if task == "qa1" else 2026327,
-                ckpt_name=f"qwen25_7b_babilong_{task}_matched",
+                ckpt_name=f"qwen25_7b_babilong_{task}_matched_multiq",
                 use_grad_checkpointing=True,
-                log_every=55,
+                log_every=70,
             )
             sl_eval: Dict[str, Any] = {"train": tr, "trainable_params": ml.trainable_param_count()}
             fk_eval: Dict[str, Any] = {"train": tr, "trainable_params": ml.trainable_param_count()}
@@ -1015,12 +1020,12 @@ def run_pillar3_ruler_vt(results: Dict[str, Any], n_eval: int = 50) -> Dict[str,
 
     ds = build_ruler_vt_datasets(train_prose, eval_prose, n_train=1400, n_eval_per_horizon=n_eval, seed=20261231)
     train_zkv = [ruler_episode_to_zero_kv(spec, tok, ep) for ep in ds["train"]]
-    train_full = [ruler_episode_to_full_training(spec, tok, ep) for ep in ds["train"]]
+    train_full = [seq for ep in ds["train"] for seq in ruler_episode_to_full_training_multi(spec, tok, ep)]
 
     vram_gib = torch.cuda.get_device_properties(0).total_memory / (1024**3)
     ext_bs_7b = 32 if vram_gib >= 36.0 else 12
     mb_7b = 2 if vram_gib >= 36.0 else 1
-    horizons = ("4k", "16k", "32k", "64k", "128k")
+    horizons = ("4k", "16k", "32k", "64k", "128k", "128k_true")
     cfg_kv = RegisterLoRAConfig(d_v=8, learned_value_slots=True)
     p3r: Dict[str, Any] = results.get("pillar3_ruler_vt_128k", {"backbone": "Qwen/Qwen2.5-7B-Instruct"})
 
@@ -1085,8 +1090,9 @@ def run_pillar3_ruler_vt(results: Dict[str, Any], n_eval: int = 50) -> Dict[str,
             micro_batch_size=mb_7b,
             lr=5e-4,
             seed=2026361,
-            ckpt_name="qwen25_7b_ruler_vt_rmt",
+            ckpt_name="qwen25_7b_ruler_vt_rmt_multiq",
             use_grad_checkpointing=True,
+            bptt_window=4,
             log_every=60,
         )
         rmt_eval: Dict[str, Any] = {"train": tr, "trainable_params": rmt.trainable_param_count(), "state_bytes": rmt.state_nbytes}
@@ -1094,7 +1100,7 @@ def run_pillar3_ruler_vt(results: Dict[str, Any], n_eval: int = 50) -> Dict[str,
             sub_eps = ds[hz] if hz in ("4k", "16k", "32k") else ds[hz][:25]
             r = eval_ruler_horizon_torch(
                 rmt, spec, tok, sub_eps, mode="rmt_zero_kv",
-                max_wall_seconds=200.0 if hz in ("64k", "128k") else None,
+                max_wall_seconds=180.0 if hz in ("64k", "128k", "128k_true") else None,
                 capture_gate_trace=(hz == "128k"),
             )
             rmt_eval[hz] = r
@@ -1110,21 +1116,21 @@ def run_pillar3_ruler_vt(results: Dict[str, Any], n_eval: int = 50) -> Dict[str,
         del rmt
         cleanup_torch()
 
-    # 3. MatchedLoRA (Sliding-4K & Full-KV) + Stock Qwen2.5-7B
+    # 3. MatchedLoRA (Sliding-4K & Full-KV, matched multi-query supervision) + Stock Qwen2.5-7B
     if "matched_lora_full_kv" not in p3r:
         ml = MatchedLoRATorch(hf_model, tokenizer=tok, target_params=n_reg_kv)
         tr = train_matched_lora_torch(
             ml,
             train_items=train_full,
             gen_pool=gen_pool,
-            steps=240,
+            steps=360,
             batch_size=4,
             micro_batch_size=mb_7b,
             lr=4e-4,
             seed=2026371,
-            ckpt_name="qwen25_7b_ruler_vt_matched",
+            ckpt_name="qwen25_7b_ruler_vt_matched_multiq",
             use_grad_checkpointing=True,
-            log_every=60,
+            log_every=90,
         )
         sl_eval: Dict[str, Any] = {"train": tr, "trainable_params": ml.trainable_param_count()}
         fk_eval: Dict[str, Any] = {"train": tr, "trainable_params": ml.trainable_param_count()}
@@ -1134,7 +1140,7 @@ def run_pillar3_ruler_vt(results: Dict[str, Any], n_eval: int = 50) -> Dict[str,
             fk_eps = ds[hz] if hz in ("4k", "16k", "32k") else ds[hz][: (20 if hz == "64k" else 10)]
             rf = eval_ruler_horizon_torch(
                 ml, spec, tok, fk_eps, mode="matched_full_kv",
-                max_wall_seconds=180.0 if hz in ("64k", "128k") else None,
+                max_wall_seconds=180.0 if hz in ("64k", "128k", "128k_true") else None,
             )
             fk_eval[hz] = rf
             print(
@@ -1155,7 +1161,7 @@ def run_pillar3_ruler_vt(results: Dict[str, Any], n_eval: int = 50) -> Dict[str,
             st_eps = ds[hz][:25] if hz in ("4k", "16k", "32k") else ds[hz][: (15 if hz == "64k" else 8)]
             st_fk[hz] = eval_ruler_horizon_torch(
                 hf_model, spec, tok, st_eps, mode="stock_full_kv",
-                max_wall_seconds=150.0 if hz in ("64k", "128k") else None,
+                max_wall_seconds=150.0 if hz in ("64k", "128k", "128k_true") else None,
             )
             if hz == "4k":
                 st_zk[hz] = eval_ruler_horizon_torch(hf_model, spec, tok, ds[hz], mode="stock_zero_kv")

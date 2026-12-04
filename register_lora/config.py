@@ -171,6 +171,8 @@ def _resolve_tap_and_readback(
             tl = 19
         elif family == "granite" and num_layers == 40:
             tl = 30
+        elif family == "qwen2" and num_layers == 28:
+            tl = 21
         else:
             tl = max(1, int(round(0.75 * num_layers)))
     else:
@@ -181,6 +183,8 @@ def _resolve_tap_and_readback(
             rbs = (19, 22)
         elif family == "granite" and num_layers == 40:
             rbs = (30, 36)
+        elif family == "qwen2" and num_layers == 28:
+            rbs = (21, 25)
         else:
             mid = min(num_layers - 2, tl + max(1, (num_layers - tl) // 2))
             rbs = (tl, mid)
@@ -190,10 +194,12 @@ def _resolve_tap_and_readback(
 
 
 def _resolve_readback_scales(
-    family: str, embedding_multiplier: float, logits_scaling: float
+    family: str, embedding_multiplier: float, logits_scaling: float, d_model: int = 1024
 ) -> Tuple[float, float]:
     if family == "granite":
         return 4.0, 3.0 * float(logits_scaling)
+    if family == "qwen2" and d_model >= 3072:
+        return 6.0, 6.0 * float(logits_scaling)
     return 0.25 * max(float(embedding_multiplier), 1.0), 3.0 * float(logits_scaling)
 
 
@@ -207,6 +213,13 @@ def _infer_stop_and_pad_ids(family: str, tokenizer: Any) -> Tuple[Tuple[int, ...
             stop_ids.add(eos)
         elif isinstance(eos, (list, tuple, set)):
             stop_ids.update(int(x) for x in eos)
+        if family in ("qwen2", "qwen3", "qwen3_5"):
+            try:
+                im_end = tokenizer.convert_tokens_to_ids("<|im_end|>")
+                if isinstance(im_end, int) and im_end >= 0:
+                    stop_ids.add(im_end)
+            except Exception:
+                pass
     if not stop_ids:
         stop_ids.add(0)
 
@@ -256,7 +269,7 @@ def detect_mlx_backbone(
     tap_layer, readback_layers = _resolve_tap_and_readback(
         family, num_layers, cfg.tap_layer, cfg.readback_layers
     )
-    rb_mid, rb_final = _resolve_readback_scales(family, embedding_multiplier, logits_scaling)
+    rb_mid, rb_final = _resolve_readback_scales(family, embedding_multiplier, logits_scaling, d_model=d_model)
     stop_ids, pad_id = _infer_stop_and_pad_ids(family, tokenizer)
 
     spec = BackboneSpec(
@@ -332,7 +345,7 @@ def detect_torch_backbone(
     tap_layer, readback_layers = _resolve_tap_and_readback(
         family, num_layers, cfg.tap_layer, cfg.readback_layers
     )
-    rb_mid, rb_final = _resolve_readback_scales(family, embedding_multiplier, logits_scaling)
+    rb_mid, rb_final = _resolve_readback_scales(family, embedding_multiplier, logits_scaling, d_model=d_model)
     stop_ids, pad_id = _infer_stop_and_pad_ids(family, tokenizer)
 
     spec = BackboneSpec(

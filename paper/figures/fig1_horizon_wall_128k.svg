@@ -1,241 +1,241 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 690" width="1280" height="690" style="background:#FFFFFF;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 710" width="1280" height="710" style="background:#FFFFFF;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;">
   <title>RegisterLoRA 2K to 128K Horizon Scaling and O(1) State Footprint</title>
   <text x="24.0" y="34.0" font-size="17" font-weight="700" fill="#1A202C" text-anchor="start">Figure 1: Horizon Extrapolation (2K → 128K) &amp; O(1) Working-Memory Footprint Across Frozen LLMs</text>
-  <text x="24.0" y="54.0" font-size="12" font-weight="400" fill="#4A5568" text-anchor="start">All learned adapters trained on ~1.2K–2K streams under matched multi-query supervision and evaluated zero-shot out to 128K tokens.</text>
-  <rect x="24.0" y="72.0" width="396.0" height="304.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
-  <text x="38.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">A. Official BABILong qa1 (Entity Overwrite)</text>
-  <text x="38.0" y="112.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="start">Qwen2.5-7B · PG19 Books · Matched Multi-Query (qa7 in Table 2)</text>
-  <line x1="76.0" y1="334.0" x2="402.0" y2="334.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="338.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
-  <line x1="76.0" y1="282.5" x2="402.0" y2="282.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="286.5" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">25</text>
-  <line x1="76.0" y1="231.0" x2="402.0" y2="231.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="235.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">50</text>
-  <line x1="76.0" y1="179.5" x2="402.0" y2="179.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="183.5" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">75</text>
-  <line x1="76.0" y1="128.0" x2="402.0" y2="128.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="68.0" y="132.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">100</text>
-  <text x="39.0" y="231.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="middle" transform="rotate(-90,39.0,231.0)">Accuracy (%)</text>
-  <line x1="76.0" y1="128.0" x2="76.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="76.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">3.7K</text>
-  <line x1="157.5" y1="128.0" x2="157.5" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="157.5" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">15.7K</text>
-  <line x1="239.0" y1="128.0" x2="239.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="239.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">31.8K</text>
-  <line x1="320.5" y1="128.0" x2="320.5" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="320.5" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">63.8K</text>
-  <line x1="402.0" y1="128.0" x2="402.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="402.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">127.6K</text>
-  <polyline points="76.0,165.1 157.5,148.6 239.0,165.1 320.5,193.9 402.0,218.6" fill="none" stroke="#0072B2" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="76.0" cy="165.1" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="157.5" cy="148.6" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="239.0" cy="165.1" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="320.5" cy="193.9" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="402.0" cy="218.6" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="404.0" y="236.6" font-size="10.5" font-weight="700" fill="#0072B2" text-anchor="end">56.0% (28/50)</text>
-  <polyline points="76.0,136.2 157.5,161.0 239.0,156.8 320.5,179.5" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
-  <circle cx="76.0" cy="136.2" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="157.5" cy="161.0" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="239.0" cy="156.8" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="320.5" cy="179.5" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="404.0" y="326.0" font-size="9.8" font-weight="700" fill="#009E73" text-anchor="end">Full-KV: OOM (0/10)</text>
-  <polyline points="76.0,313.4 157.5,305.2 239.0,305.2 320.5,334.0 402.0,334.0" fill="none" stroke="#D55E00" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,3"/>
-  <circle cx="76.0" cy="313.4" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="157.5" cy="305.2" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="239.0" cy="305.2" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="320.5" cy="334.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="402.0" cy="334.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <polyline points="76.0,136.2 157.5,251.6 239.0,292.8 320.5,301.0 402.0,317.5" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
-  <circle cx="76.0" cy="136.2" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="157.5" cy="251.6" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="239.0" cy="292.8" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="320.5" cy="301.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="402.0" cy="317.5" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <polyline points="76.0,144.5 157.5,161.0 239.0,177.4 320.5,196.7" fill="none" stroke="#888888" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1,3"/>
-  <circle cx="76.0" cy="144.5" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="157.5" cy="161.0" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="239.0" cy="177.4" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="320.5" cy="196.7" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <rect x="442.0" y="72.0" width="396.0" height="304.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
-  <text x="456.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">B. Custom RULER-Style VT (2–4 Vars, 1–3 Hops)</text>
-  <text x="456.0" y="112.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="start">Qwen2.5-7B · Matched Multi-Query · True 128.4K Split</text>
-  <line x1="494.0" y1="334.0" x2="820.0" y2="334.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="486.0" y="338.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
-  <line x1="494.0" y1="282.5" x2="820.0" y2="282.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="486.0" y="286.5" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">25</text>
-  <line x1="494.0" y1="231.0" x2="820.0" y2="231.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="486.0" y="235.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">50</text>
-  <line x1="494.0" y1="179.5" x2="820.0" y2="179.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="486.0" y="183.5" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">75</text>
-  <line x1="494.0" y1="128.0" x2="820.0" y2="128.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="486.0" y="132.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">100</text>
-  <text x="457.0" y="231.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="middle" transform="rotate(-90,457.0,231.0)">Accuracy (%)</text>
-  <line x1="494.0" y1="128.0" x2="494.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="494.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">3.3K</text>
-  <line x1="559.2" y1="128.0" x2="559.2" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="559.2" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">13.2K</text>
-  <line x1="624.4" y1="128.0" x2="624.4" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="624.4" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">26.3K</text>
-  <line x1="689.6" y1="128.0" x2="689.6" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="689.6" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">52.4K</text>
-  <line x1="754.8" y1="128.0" x2="754.8" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="754.8" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">105K</text>
-  <line x1="820.0" y1="128.0" x2="820.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="820.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">128.4K</text>
-  <polyline points="494.0,235.1 559.2,272.2 624.4,264.0 689.6,259.8 754.8,305.2 820.0,292.8" fill="none" stroke="#0072B2" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="494.0" cy="235.1" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="559.2" cy="272.2" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="624.4" cy="264.0" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="689.6" cy="259.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="754.8" cy="305.2" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="820.0" cy="292.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="822.0" y="280.8" font-size="10.5" font-weight="700" fill="#0072B2" text-anchor="end">20.0% (10/50)</text>
-  <polyline points="494.0,136.2 559.2,148.6 624.4,148.6 689.6,210.4" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
-  <circle cx="494.0" cy="136.2" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="559.2" cy="148.6" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="624.4" cy="148.6" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="689.6" cy="210.4" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="822.0" y="326.0" font-size="9.8" font-weight="700" fill="#009E73" text-anchor="end">Full-KV: OOM (0/10)</text>
-  <polyline points="494.0,317.5 559.2,317.5 624.4,313.4 689.6,334.0 754.8,334.0 820.0,334.0" fill="none" stroke="#D55E00" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,3"/>
-  <circle cx="494.0" cy="317.5" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="559.2" cy="317.5" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="624.4" cy="313.4" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="689.6" cy="334.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="754.8" cy="334.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="820.0" cy="334.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <polyline points="494.0,136.2 559.2,321.6 624.4,334.0 689.6,334.0 754.8,334.0 820.0,334.0" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
-  <circle cx="494.0" cy="136.2" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="559.2" cy="321.6" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="624.4" cy="334.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="689.6" cy="334.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="754.8" cy="334.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="820.0" cy="334.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <polyline points="494.0,210.4 559.2,284.6 624.4,235.1 689.6,231.0" fill="none" stroke="#888888" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1,3"/>
-  <circle cx="494.0" cy="210.4" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="559.2" cy="284.6" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="624.4" cy="235.1" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="689.6" cy="231.0" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <rect x="860.0" y="72.0" width="396.0" height="304.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
-  <text x="874.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">C. Issue-State Tracking (SWE-bench Prose)</text>
-  <text x="874.0" y="112.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="start">Qwen3.5-0.8B · *2K–32K ckpt selection; Full-KV 128K = 0/2</text>
-  <line x1="912.0" y1="334.0" x2="1238.0" y2="334.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="904.0" y="338.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
-  <line x1="912.0" y1="282.5" x2="1238.0" y2="282.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="904.0" y="286.5" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">20</text>
-  <line x1="912.0" y1="231.0" x2="1238.0" y2="231.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="904.0" y="235.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">40</text>
-  <line x1="912.0" y1="179.5" x2="1238.0" y2="179.5" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="904.0" y="183.5" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">60</text>
-  <line x1="912.0" y1="128.0" x2="1238.0" y2="128.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="904.0" y="132.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="end">80</text>
-  <text x="875.0" y="231.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="middle" transform="rotate(-90,875.0,231.0)">Exact Both (%)</text>
-  <line x1="912.0" y1="128.0" x2="912.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="912.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">2K*</text>
-  <line x1="993.5" y1="128.0" x2="993.5" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="993.5" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">8K*</text>
-  <line x1="1075.0" y1="128.0" x2="1075.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="1075.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">32K*</text>
-  <line x1="1156.5" y1="128.0" x2="1156.5" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="1156.5" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">64K</text>
-  <line x1="1238.0" y1="128.0" x2="1238.0" y2="334.0" stroke="#EDF2F7" stroke-width="1.0"/>
-  <text x="1238.0" y="352.0" font-size="10.2" font-weight="600" fill="#1A202C" text-anchor="middle">128K</text>
-  <polyline points="912.0,243.9 993.5,295.4 1075.0,295.4 1156.5,301.8 1238.0,256.8" fill="none" stroke="#0072B2" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="912.0" cy="243.9" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="993.5" cy="295.4" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1075.0" cy="295.4" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1156.5" cy="301.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1238.0" cy="256.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="1240.0" y="244.8" font-size="10.5" font-weight="700" fill="#0072B2" text-anchor="end">30.0% (6/20)</text>
-  <polyline points="912.0,147.3 993.5,282.5 1075.0,297.2 1156.5,334.0 1238.0,334.0" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
-  <circle cx="912.0" cy="147.3" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="993.5" cy="282.5" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1075.0" cy="297.2" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1156.5" cy="334.0" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1238.0" cy="334.0" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <polyline points="912.0,147.3 993.5,301.8 1075.0,327.6 1156.5,308.2 1238.0,321.1" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
-  <circle cx="912.0" cy="147.3" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="993.5" cy="301.8" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1075.0" cy="327.6" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1156.5" cy="308.2" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1238.0" cy="321.1" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <polyline points="912.0,282.5 993.5,334.0 1075.0,334.0" fill="none" stroke="#7F7F7F" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
-  <circle cx="912.0" cy="282.5" r="3.4" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="993.5" cy="334.0" r="3.4" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="1075.0" cy="334.0" r="3.4" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="1240.0" y="146.0" font-size="9.8" font-weight="700" fill="#009E73" text-anchor="end">Full-KV 128K: 0/2 (cap)</text>
-  <rect x="24.0" y="396.0" width="1232.0" height="236.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
-  <text x="38.0" y="420.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">D. Persistent Working-Memory State Footprint vs Context Horizon (Log10 Scale, Qwen2.5-7B-Instruct)</text>
-  <text x="38.0" y="437.0" font-size="10.5" font-weight="400" fill="#4A5568" text-anchor="start">RegisterLoRA stays O(1) at 16.04 KiB (set/count) or 32.04 KiB (KV overwrite) — 229,068× (32 KiB) to 457,523× (16 KiB) smaller than 7.00 GiB Full-KV.</text>
-  <line x1="116.0" y1="592.0" x2="983.0" y2="592.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="106.0" y="596.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">10 KiB</text>
-  <line x1="116.0" y1="569.0" x2="983.0" y2="569.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="106.0" y="573.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">100 KiB</text>
-  <line x1="116.0" y1="546.0" x2="983.0" y2="546.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="106.0" y="550.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">1 MiB</text>
-  <line x1="116.0" y1="523.0" x2="983.0" y2="523.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="106.0" y="527.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">10 MiB</text>
-  <line x1="116.0" y1="500.0" x2="983.0" y2="500.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="106.0" y="504.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">100 MiB</text>
-  <line x1="116.0" y1="477.0" x2="983.0" y2="477.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="106.0" y="481.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">1 GiB</text>
-  <line x1="116.0" y1="454.0" x2="983.0" y2="454.0" stroke="#E2E8F0" stroke-width="1.0"/>
-  <text x="106.0" y="458.0" font-size="10" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">10 GiB</text>
-  <text x="116.0" y="610.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="middle">4K</text>
-  <text x="332.8" y="610.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="middle">16K</text>
-  <text x="549.5" y="610.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="middle">32K</text>
-  <text x="766.2" y="610.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="middle">64K</text>
-  <text x="983.0" y="610.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="middle">128K</text>
-  <polyline points="116.0,491.7 332.8,477.9 549.5,470.9 766.2,464.0 983.0,457.1" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
-  <circle cx="116.0" cy="491.7" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="332.8" cy="477.9" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="549.5" cy="470.9" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="766.2" cy="464.0" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="983.0" cy="457.1" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="993.0" y="461.1" font-size="10" font-weight="700" fill="#009E73" text-anchor="start">Full-KV (theor. 128K): 7.00 GiB</text>
-  <polyline points="116.0,491.7 332.8,491.7 549.5,491.7 766.2,491.7 983.0,491.7" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
-  <circle cx="116.0" cy="491.7" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="332.8" cy="491.7" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="549.5" cy="491.7" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="766.2" cy="491.7" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="983.0" cy="491.7" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="993.0" y="495.7" font-size="10" font-weight="700" fill="#CC79A7" text-anchor="start">Sliding-4K (theor. 4,096 tok): 224 MiB</text>
-  <polyline points="116.0,567.9 332.8,567.9 549.5,567.9 766.2,567.9 983.0,567.9" fill="none" stroke="#D55E00" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,3"/>
-  <circle cx="116.0" cy="567.9" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="332.8" cy="567.9" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="549.5" cy="567.9" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="766.2" cy="567.9" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="983.0" cy="567.9" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="993.0" y="567.9" font-size="10" font-weight="700" fill="#D55E00" text-anchor="start">RMT-LoRA (bf16 boundary): 112 KiB</text>
-  <polyline points="116.0,580.4 332.8,580.4 549.5,580.4 766.2,580.4 983.0,580.4" fill="none" stroke="#0072B2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="116.0" cy="580.4" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="332.8" cy="580.4" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="549.5" cy="580.4" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="766.2" cy="580.4" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="983.0" cy="580.4" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="993.0" y="582.4" font-size="10" font-weight="700" fill="#0072B2" text-anchor="start">RegisterLoRA (d_v=8): 32.04 KiB</text>
-  <polyline points="116.0,587.3 332.8,587.3 549.5,587.3 766.2,587.3 983.0,587.3" fill="none" stroke="#56B4E9" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,2"/>
-  <circle cx="116.0" cy="587.3" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="332.8" cy="587.3" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="549.5" cy="587.3" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="766.2" cy="587.3" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
-  <circle cx="983.0" cy="587.3" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="993.0" y="599.3" font-size="10" font-weight="700" fill="#56B4E9" text-anchor="start">RegisterLoRA (d_v=4): 16.04 KiB</text>
-  <line x1="26.0" y1="660.0" x2="50.0" y2="660.0" stroke="#0072B2" stroke-width="2.6"/>
-  <circle cx="38.0" cy="660.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="56.0" y="664.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="start">RegisterLoRA (Zero-KV, 16–32 KiB)</text>
-  <line x1="291.0" y1="660.0" x2="315.0" y2="660.0" stroke="#009E73" stroke-width="2.6" stroke-dasharray="6,3"/>
-  <circle cx="303.0" cy="660.0" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="321.0" y="664.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="start">Full-KV MatchedLoRA</text>
-  <line x1="462.0" y1="660.0" x2="486.0" y2="660.0" stroke="#D55E00" stroke-width="2.6" stroke-dasharray="4,3"/>
-  <circle cx="474.0" cy="660.0" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="492.0" y="664.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="start">RMT-LoRA (M=16, 112 KiB)</text>
-  <line x1="666.0" y1="660.0" x2="690.0" y2="660.0" stroke="#CC79A7" stroke-width="2.6" stroke-dasharray="2,3"/>
-  <circle cx="678.0" cy="660.0" r="3.5" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="696.0" y="664.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="start">Sliding-4K (3,840-tok tail)</text>
-  <line x1="890.0" y1="660.0" x2="914.0" y2="660.0" stroke="#7F7F7F" stroke-width="2.6" stroke-dasharray="4,4"/>
-  <circle cx="902.0" cy="660.0" r="3.5" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="920.0" y="664.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="start">Rolling /compact</text>
-  <line x1="1041.0" y1="660.0" x2="1065.0" y2="660.0" stroke="#888888" stroke-width="2.6" stroke-dasharray="1,3"/>
-  <circle cx="1053.0" cy="660.0" r="3.5" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="1071.0" y="664.0" font-size="10.5" font-weight="600" fill="#1A202C" text-anchor="start">Stock 7B Full-KV</text>
+  <text x="24.0" y="54.0" font-size="12" font-weight="400" fill="#4A5568" text-anchor="start">Trained at ~1.2K–2K tokens under matched multi-query supervision and evaluated zero-shot to 128K. Capped completed/planned counts noted.</text>
+  <rect x="24.0" y="72.0" width="396.0" height="308.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="36.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">A. Official BABILong qa1 (Entity Overwrite)</text>
+  <text x="36.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">7.6B · MQ · Caps: 64K FK 4/20, 128K RMT 2/25</text>
+  <line x1="78.0" y1="336.0" x2="402.0" y2="336.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="340.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
+  <line x1="78.0" y1="284.5" x2="402.0" y2="284.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="288.5" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">25</text>
+  <line x1="78.0" y1="233.0" x2="402.0" y2="233.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="237.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">50</text>
+  <line x1="78.0" y1="181.5" x2="402.0" y2="181.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="185.5" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">75</text>
+  <line x1="78.0" y1="130.0" x2="402.0" y2="130.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="70.0" y="134.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">100</text>
+  <text x="39.0" y="233.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="middle" transform="rotate(-90,39.0,233.0)">Accuracy (%)</text>
+  <line x1="78.0" y1="130.0" x2="78.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="78.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">3.7K</text>
+  <line x1="159.0" y1="130.0" x2="159.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="159.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">15.7K</text>
+  <line x1="240.0" y1="130.0" x2="240.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="240.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">31.8K</text>
+  <line x1="321.0" y1="130.0" x2="321.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="321.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">63.8K</text>
+  <line x1="402.0" y1="130.0" x2="402.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="402.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">127.6K</text>
+  <polyline points="78.0,167.1 159.0,150.6 240.0,167.1 321.0,195.9 402.0,220.6" fill="none" stroke="#0072B2" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="78.0" cy="167.1" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="159.0" cy="150.6" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="240.0" cy="167.1" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="321.0" cy="195.9" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="402.0" cy="220.6" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="404.0" y="239.6" font-size="11.5" font-weight="700" fill="#0072B2" text-anchor="end">56.0% (28/50)</text>
+  <polyline points="78.0,138.2 159.0,163.0 240.0,158.8 321.0,181.5" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
+  <circle cx="78.0" cy="138.2" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="159.0" cy="163.0" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="240.0" cy="158.8" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="321.0" cy="181.5" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="404.0" y="328.0" font-size="11.5" font-weight="700" fill="#009E73" text-anchor="end">Full-KV: OOM (0/10)</text>
+  <polyline points="78.0,315.4 159.0,307.2 240.0,307.2 321.0,336.0 402.0,336.0" fill="none" stroke="#D55E00" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <circle cx="78.0" cy="315.4" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="159.0" cy="307.2" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="240.0" cy="307.2" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="321.0" cy="336.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="402.0" cy="336.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polyline points="78.0,138.2 159.0,253.6 240.0,294.8 321.0,303.0 402.0,319.5" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
+  <circle cx="78.0" cy="138.2" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="159.0" cy="253.6" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="240.0" cy="294.8" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="321.0" cy="303.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="402.0" cy="319.5" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polyline points="78.0,146.5 159.0,163.0 240.0,179.4 321.0,198.7" fill="none" stroke="#888888" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1,3"/>
+  <circle cx="78.0" cy="146.5" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="159.0" cy="163.0" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="240.0" cy="179.4" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="321.0" cy="198.7" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="442.0" y="72.0" width="396.0" height="308.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="454.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">B. Custom RULER-Style VT (2–4 Vars, 1–3 Hops)</text>
+  <text x="454.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">7.6B · MQ · True 128.4K (64K FK 5/20, RMT 2/25)</text>
+  <line x1="496.0" y1="336.0" x2="820.0" y2="336.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="488.0" y="340.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
+  <line x1="496.0" y1="284.5" x2="820.0" y2="284.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="488.0" y="288.5" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">25</text>
+  <line x1="496.0" y1="233.0" x2="820.0" y2="233.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="488.0" y="237.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">50</text>
+  <line x1="496.0" y1="181.5" x2="820.0" y2="181.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="488.0" y="185.5" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">75</text>
+  <line x1="496.0" y1="130.0" x2="820.0" y2="130.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="488.0" y="134.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">100</text>
+  <text x="457.0" y="233.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="middle" transform="rotate(-90,457.0,233.0)">Accuracy (%)</text>
+  <line x1="496.0" y1="130.0" x2="496.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="496.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">3.3K</text>
+  <line x1="560.8" y1="130.0" x2="560.8" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="560.8" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">13.2K</text>
+  <line x1="625.6" y1="130.0" x2="625.6" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="625.6" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">26.3K</text>
+  <line x1="690.4" y1="130.0" x2="690.4" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="690.4" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">52.4K</text>
+  <line x1="755.2" y1="130.0" x2="755.2" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="755.2" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">105K</text>
+  <line x1="820.0" y1="130.0" x2="820.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="820.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">128.4K</text>
+  <polyline points="496.0,237.1 560.8,274.2 625.6,266.0 690.4,261.8 755.2,307.2 820.0,294.8" fill="none" stroke="#0072B2" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="496.0" cy="237.1" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="560.8" cy="274.2" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="625.6" cy="266.0" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="690.4" cy="261.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="755.2" cy="307.2" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="820.0" cy="294.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="822.0" y="282.8" font-size="11.5" font-weight="700" fill="#0072B2" text-anchor="end">20.0% (10/50)</text>
+  <polyline points="496.0,138.2 560.8,150.6 625.6,150.6 690.4,212.4" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
+  <circle cx="496.0" cy="138.2" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="560.8" cy="150.6" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="625.6" cy="150.6" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="690.4" cy="212.4" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="822.0" y="328.0" font-size="11.5" font-weight="700" fill="#009E73" text-anchor="end">Full-KV: OOM (0/10)</text>
+  <polyline points="496.0,319.5 560.8,319.5 625.6,315.4 690.4,336.0 755.2,336.0 820.0,336.0" fill="none" stroke="#D55E00" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <circle cx="496.0" cy="319.5" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="560.8" cy="319.5" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="625.6" cy="315.4" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="690.4" cy="336.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="755.2" cy="336.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="820.0" cy="336.0" r="3.4" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polyline points="496.0,138.2 560.8,323.6 625.6,336.0 690.4,336.0 755.2,336.0 820.0,336.0" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
+  <circle cx="496.0" cy="138.2" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="560.8" cy="323.6" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="625.6" cy="336.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="690.4" cy="336.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="755.2" cy="336.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="820.0" cy="336.0" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polyline points="496.0,212.4 560.8,286.6 625.6,237.1 690.4,233.0" fill="none" stroke="#888888" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1,3"/>
+  <circle cx="496.0" cy="212.4" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="560.8" cy="286.6" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="625.6" cy="237.1" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="690.4" cy="233.0" r="3.4" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="860.0" y="72.0" width="396.0" height="308.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="872.0" y="96.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">C. Issue-State Tracking (SWE-bench Prose)</text>
+  <text x="872.0" y="113.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">0.8B · *2K–32K ckpt sel.; FK 128K: 0/2 (2/3)</text>
+  <line x1="914.0" y1="336.0" x2="1238.0" y2="336.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="906.0" y="340.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">0</text>
+  <line x1="914.0" y1="284.5" x2="1238.0" y2="284.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="906.0" y="288.5" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">20</text>
+  <line x1="914.0" y1="233.0" x2="1238.0" y2="233.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="906.0" y="237.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">40</text>
+  <line x1="914.0" y1="181.5" x2="1238.0" y2="181.5" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="906.0" y="185.5" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">60</text>
+  <line x1="914.0" y1="130.0" x2="1238.0" y2="130.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="906.0" y="134.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end">80</text>
+  <text x="875.0" y="233.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="middle" transform="rotate(-90,875.0,233.0)">Exact Both (%)</text>
+  <line x1="914.0" y1="130.0" x2="914.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="914.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">2K*</text>
+  <line x1="995.0" y1="130.0" x2="995.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="995.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">8K*</text>
+  <line x1="1076.0" y1="130.0" x2="1076.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="1076.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">32K*</text>
+  <line x1="1157.0" y1="130.0" x2="1157.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="1157.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">64K</text>
+  <line x1="1238.0" y1="130.0" x2="1238.0" y2="336.0" stroke="#EDF2F7" stroke-width="1.0"/>
+  <text x="1238.0" y="355.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">128K</text>
+  <polyline points="914.0,245.9 995.0,297.4 1076.0,297.4 1157.0,303.8 1238.0,258.8" fill="none" stroke="#0072B2" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="914.0" cy="245.9" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="995.0" cy="297.4" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1076.0" cy="297.4" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1157.0" cy="303.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1238.0" cy="258.8" r="4.3" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="1240.0" y="246.8" font-size="11.5" font-weight="700" fill="#0072B2" text-anchor="end">30.0% (6/20)</text>
+  <polyline points="914.0,149.3 995.0,284.5 1076.0,299.2 1157.0,336.0 1238.0,336.0" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
+  <circle cx="914.0" cy="149.3" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="995.0" cy="284.5" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1076.0" cy="299.2" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1157.0" cy="336.0" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1238.0" cy="336.0" r="3.4" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polyline points="914.0,149.3 995.0,303.8 1076.0,329.6 1157.0,310.2 1238.0,323.1" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
+  <circle cx="914.0" cy="149.3" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="995.0" cy="303.8" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1076.0" cy="329.6" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1157.0" cy="310.2" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1238.0" cy="323.1" r="3.4" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polyline points="914.0,284.5 995.0,336.0 1076.0,336.0" fill="none" stroke="#7F7F7F" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="914.0" cy="284.5" r="3.4" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="995.0" cy="336.0" r="3.4" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="1076.0" cy="336.0" r="3.4" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="1240.0" y="148.0" font-size="11.5" font-weight="700" fill="#009E73" text-anchor="end">Full-KV 128K: 0/2 (2/3 cap)</text>
+  <rect x="24.0" y="400.0" width="1232.0" height="246.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="38.0" y="424.0" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">D. Persistent Working-Memory State Footprint vs Context Horizon (Log10 Scale, Qwen2.5-7B-Instruct)</text>
+  <text x="38.0" y="443.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="start">RegisterLoRA stays O(1) at 16.04 KiB (set/count) or 32.04 KiB (KV overwrite) — 229,068× (32 KiB) to 457,523× (16 KiB) smaller than 7.00 GiB Full-KV.</text>
+  <line x1="116.0" y1="604.0" x2="928.0" y2="604.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="106.0" y="608.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">10 KiB</text>
+  <line x1="116.0" y1="580.0" x2="928.0" y2="580.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="106.0" y="584.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">100 KiB</text>
+  <line x1="116.0" y1="556.0" x2="928.0" y2="556.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="106.0" y="560.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">1 MiB</text>
+  <line x1="116.0" y1="532.0" x2="928.0" y2="532.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="106.0" y="536.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">10 MiB</text>
+  <line x1="116.0" y1="508.0" x2="928.0" y2="508.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="106.0" y="512.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">100 MiB</text>
+  <line x1="116.0" y1="484.0" x2="928.0" y2="484.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="106.0" y="488.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">1 GiB</text>
+  <line x1="116.0" y1="460.0" x2="928.0" y2="460.0" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="106.0" y="464.0" font-size="11.5" font-weight="400" fill="#4A5568" text-anchor="end" font-family="'SF Mono', Menlo, Consolas, monospace">10 GiB</text>
+  <text x="116.0" y="623.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">4K</text>
+  <text x="319.0" y="623.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">16K</text>
+  <text x="522.0" y="623.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">32K</text>
+  <text x="725.0" y="623.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">64K</text>
+  <text x="928.0" y="623.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="middle">128K</text>
+  <polyline points="116.0,499.3 319.0,484.9 522.0,477.7 725.0,470.4 928.0,463.2" fill="none" stroke="#009E73" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
+  <circle cx="116.0" cy="499.3" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="319.0" cy="484.9" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="522.0" cy="477.7" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="725.0" cy="470.4" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="928.0" cy="463.2" r="3.8" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="938.0" y="467.2" font-size="11.5" font-weight="700" fill="#009E73" text-anchor="start">Full-KV (theor. 128K): 7.00 GiB</text>
+  <polyline points="116.0,499.3 319.0,499.3 522.0,499.3 725.0,499.3 928.0,499.3" fill="none" stroke="#CC79A7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
+  <circle cx="116.0" cy="499.3" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="319.0" cy="499.3" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="522.0" cy="499.3" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="725.0" cy="499.3" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="928.0" cy="499.3" r="3.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="938.0" y="503.3" font-size="11.5" font-weight="700" fill="#CC79A7" text-anchor="start">Sliding-4K (theor. 4,096 tok): 224 MiB</text>
+  <polyline points="116.0,578.8 319.0,578.8 522.0,578.8 725.0,578.8 928.0,578.8" fill="none" stroke="#D55E00" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <circle cx="116.0" cy="578.8" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="319.0" cy="578.8" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="522.0" cy="578.8" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="725.0" cy="578.8" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="928.0" cy="578.8" r="3.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="938.0" y="575.8" font-size="11.5" font-weight="700" fill="#D55E00" text-anchor="start">RMT-LoRA (bf16 boundary): 112 KiB</text>
+  <polyline points="116.0,591.9 319.0,591.9 522.0,591.9 725.0,591.9 928.0,591.9" fill="none" stroke="#0072B2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="116.0" cy="591.9" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="319.0" cy="591.9" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="522.0" cy="591.9" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="725.0" cy="591.9" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="928.0" cy="591.9" r="3.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="938.0" y="593.9" font-size="11.5" font-weight="700" fill="#0072B2" text-anchor="start">RegisterLoRA (d_v=8): 32.04 KiB</text>
+  <polyline points="116.0,599.1 319.0,599.1 522.0,599.1 725.0,599.1 928.0,599.1" fill="none" stroke="#56B4E9" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,2"/>
+  <circle cx="116.0" cy="599.1" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="319.0" cy="599.1" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="522.0" cy="599.1" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="725.0" cy="599.1" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="928.0" cy="599.1" r="3.8" fill="#56B4E9" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="938.0" y="613.1" font-size="11.5" font-weight="700" fill="#56B4E9" text-anchor="start">RegisterLoRA (d_v=4): 16.04 KiB</text>
+  <line x1="26.0" y1="678.0" x2="50.0" y2="678.0" stroke="#0072B2" stroke-width="2.6"/>
+  <circle cx="38.0" cy="678.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="56.0" y="682.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="start">RegisterLoRA (16–32 KiB)</text>
+  <line x1="242.0" y1="678.0" x2="266.0" y2="678.0" stroke="#009E73" stroke-width="2.6" stroke-dasharray="6,3"/>
+  <circle cx="254.0" cy="678.0" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="272.0" y="682.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="start">Full-KV LoRA</text>
+  <line x1="407.0" y1="678.0" x2="431.0" y2="678.0" stroke="#D55E00" stroke-width="2.6" stroke-dasharray="4,3"/>
+  <circle cx="419.0" cy="678.0" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="437.0" y="682.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="start">RMT-LoRA (112 KiB)</text>
+  <line x1="580.0" y1="678.0" x2="604.0" y2="678.0" stroke="#CC79A7" stroke-width="2.6" stroke-dasharray="2,3"/>
+  <circle cx="592.0" cy="678.0" r="3.5" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="610.0" y="682.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="start">Sliding-4K</text>
+  <line x1="745.0" y1="678.0" x2="769.0" y2="678.0" stroke="#7F7F7F" stroke-width="2.6" stroke-dasharray="4,4"/>
+  <circle cx="757.0" cy="678.0" r="3.5" fill="#7F7F7F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="775.0" y="682.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="start">Rolling /compact</text>
+  <line x1="910.0" y1="678.0" x2="934.0" y2="678.0" stroke="#888888" stroke-width="2.6" stroke-dasharray="1,3"/>
+  <circle cx="922.0" cy="678.0" r="3.5" fill="#888888" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="940.0" y="682.0" font-size="11.5" font-weight="600" fill="#1A202C" text-anchor="start">Stock 7B Full-KV</text>
 </svg>

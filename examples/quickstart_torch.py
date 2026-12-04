@@ -67,13 +67,24 @@ def run_16kib_coding(model_id: str, adapter_path: Path) -> None:
     print("  Output:", text)
 
 
-def run_32kib_babilong(model_id: str, adapter_path: Path) -> None:
-    print(f"[32.04 KiB KV-Overwrite Mode] Loading {model_id} with {adapter_path.name}...")
+def run_32kib_babilong(model_id: str, adapter_path: Path, enable_yarn: bool = False) -> None:
+    """Run the 32.04 KiB KV-overwrite demo on Qwen2.5-7B-Instruct.
+
+    This short 3-chunk demo uses default RoPE unless `--enable-yarn` is passed
+    (the scored 128K benchmarks enable YaRN rope_scaling factor=4.0).
+    """
+    print(f"[32.04 KiB KV-Overwrite Mode] Loading {model_id} with {adapter_path.name} (yarn={enable_yarn})...")
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     dtype = torch.bfloat16 if device in ("cuda", "mps") else torch.float32
 
     tok = AutoTokenizer.from_pretrained(model_id)
-    hf_model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype).to(device)
+    load_kwargs = {"dtype": dtype}
+    if enable_yarn:
+        from transformers import AutoConfig
+        cfg_hf = AutoConfig.from_pretrained(model_id)
+        cfg_hf.rope_scaling = {"rope_type": "yarn", "factor": 4.0, "original_max_position_embeddings": 32768}
+        load_kwargs["config"] = cfg_hf
+    hf_model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs).to(device)
     cfg = Config128K(d_v=8, learned_value_slots=True)
     eng = RegisterLoRA128K(hf_model, tokenizer=tok, config=cfg, device=device)
     eng.load_adapter(adapter_path)
@@ -111,6 +122,7 @@ def main() -> None:
     parser.add_argument("--mode", choices=["16kib", "32kib"], default="16kib")
     parser.add_argument("--model", type=str, default=None)
     parser.add_argument("--adapter", type=str, default=None)
+    parser.add_argument("--enable-yarn", action="store_true", help="Enable YaRN 128K RoPE scaling for 32 KiB 7B mode")
     args = parser.parse_args()
 
     if args.mode == "16kib":
@@ -120,7 +132,7 @@ def main() -> None:
     else:
         model_id = args.model or os.environ.get("REGISTER_LORA_MODEL", "Qwen/Qwen2.5-7B-Instruct")
         adapter = Path(args.adapter) if args.adapter else (REPO_ROOT / "checkpoints/register_lora_qwen25_7b_babilong_qa1.safetensors")
-        run_32kib_babilong(model_id, adapter)
+        run_32kib_babilong(model_id, adapter, enable_yarn=args.enable_yarn)
 
 
 if __name__ == "__main__":

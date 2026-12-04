@@ -19,7 +19,11 @@ from safetensors import safe_open
 
 import register_lora
 from register_lora import Cartridge, RegisterLoRAConfig, RegisterLoRATorch, ShieldCompiler, SymState
-from register_lora.config import BackboneSpec as SDKBackboneSpec
+from register_lora.config import (
+    BackboneSpec as SDKBackboneSpec,
+    _resolve_readback_scales,
+    _resolve_tap_and_readback,
+)
 from register_lora.torch_engine import RegisterLoRAAdapterTorch as SDKAdapterTorch
 from register_lora.torch_128k import (
     BackboneSpec,
@@ -146,21 +150,49 @@ class TestRegisterLoRAPortableSuite(unittest.TestCase):
 
     def test_05_shipped_checkpoints_and_shield_integrity(self) -> None:
         ckpt_dir = REPO_ROOT / "checkpoints"
-        expected = [
-            "register_lora_qwen35_08b_coding_s101.safetensors",
-            "register_lora_v41_qwen_prose128k.safetensors",
-            "register_lora_v41_granite_coding.safetensors",
-            "register_lora_qwen25_7b_coding_s101.safetensors",
+
+        # Verify default public SDK config resolver + strict checkpoint load on ALL 4 d_v=4 checkpoints
+        # (including Qwen2.5-7B-Instruct, verifying tap=21, readbacks=(21, 25), scales=(6.0, 6.0))
+        sdk_cases = [
+            ("register_lora_qwen35_08b_coding_s101.safetensors", "qwen3_5", 24, 1024, 1.0, 1.0, (19, 22), (0.25, 3.0)),
+            ("register_lora_v41_qwen_prose128k.safetensors", "qwen3_5", 24, 1024, 1.0, 1.0, (19, 22), (0.25, 3.0)),
+            ("register_lora_v41_granite_coding.safetensors", "granite", 40, 2048, 12.0, 8.0, (30, 36), (4.0, 24.0)),
+            ("register_lora_qwen25_7b_coding_s101.safetensors", "qwen2", 28, 3584, 1.0, 1.0, (21, 25), (6.0, 6.0)),
+        ]
+        for name, fam, nl, dm, em, ls, exp_rbs, exp_scales in sdk_cases:
+            p = ckpt_dir / name
+            self.assertTrue(p.exists(), f"Missing checkpoint {name}")
+            tl, rbs = _resolve_tap_and_readback(fam, nl, None, None)
+            rb_mid, rb_fin = _resolve_readback_scales(fam, em, ls, d_model=dm)
+            self.assertEqual(rbs, exp_rbs, f"Wrong readback layers for {name}: {rbs} != {exp_rbs}")
+            self.assertEqual((rb_mid, rb_fin), exp_scales, f"Wrong readback scales for {name}")
+            spec = SDKBackboneSpec(fam, nl, dm, tl, rbs, fam == "qwen3_5", em, 1.0, ls, True, rb_mid, rb_fin, (0,), 0)
+            mod = SDKAdapterTorch(spec=spec, config=RegisterLoRAConfig(d_v=4))
+            sd = {}
+            with safe_open(str(p), framework="numpy") as f:
+                for k in f.keys():
+                    sd[k] = torch.from_numpy(np.ascontiguousarray(f.get_tensor(k), dtype=np.float32))
+            missing, unexpected = mod.load_state_dict(sd, strict=False)
+            self.assertEqual(missing, [], f"Missing keys loading {name}: {missing}")
+            self.assertEqual(unexpected, [], f"Unexpected keys loading {name}: {unexpected}")
+
+        # Verify 128K KV-overwrite engine strict checkpoint load on ALL 3 d_v=8 checkpoints
+        spec_7b_128k = BackboneSpec("qwen2", 28, 3584, 21, (21, 25), False, 1.0, 1.0, 1.0, False, 6.0, 6.0, (151645,), 151643)
+        for name in (
             "register_lora_qwen25_7b_babilong_qa1.safetensors",
             "register_lora_qwen25_7b_babilong_qa7.safetensors",
             "register_lora_qwen25_7b_ruler_vt.safetensors",
-        ]
-        for name in expected:
+        ):
             p = ckpt_dir / name
             self.assertTrue(p.exists(), f"Missing checkpoint {name}")
+            mod = RegisterLoRAAdapterTorch(spec=spec_7b_128k, config=Config128K(d_v=8, learned_value_slots=True))
+            sd = {}
             with safe_open(str(p), framework="numpy") as f:
-                keys = list(f.keys())
-                self.assertGreater(len(keys), 20)
+                for k in f.keys():
+                    sd[k] = torch.from_numpy(np.ascontiguousarray(f.get_tensor(k), dtype=np.float32))
+            missing, unexpected = mod.load_state_dict(sd, strict=False)
+            self.assertEqual(missing, [], f"Missing keys loading {name}: {missing}")
+            self.assertEqual(unexpected, [], f"Unexpected keys loading {name}: {unexpected}")
 
         shield = Cartridge.load(ckpt_dir / "shields" / "production_agent_shield.safetensors")
         self.assertGreater(shield.d_sym_used, 0)
@@ -189,6 +221,20 @@ class TestRegisterLoRAPortableSuite(unittest.TestCase):
         prose_src = (REPO_ROOT / "benchmarks" / "real_prose_128k_env.py").read_text()
         self.assertNotIn("register_lora_v4", prose_src)
         ast.parse(prose_src)
+
+        # Verify public benchmark drivers use matched multi-query supervision and include remediation driver
+        colab_src = (REPO_ROOT / "benchmarks" / "run_colab_experiments.py").read_text()
+        self.assertIn("babilong_episode_to_full_training_multi", colab_src)
+        self.assertIn("ruler_episode_to_full_training_multi", colab_src)
+        self.assertIn('load_dataset("openai/gsm8k", "main", split="test")', colab_src)
+        ast.parse(colab_src)
+
+        rem_p = REPO_ROOT / "benchmarks" / "run_remediation_gpu.py"
+        self.assertTrue(rem_p.exists(), "Missing benchmarks/run_remediation_gpu.py")
+        rem_src = rem_p.read_text()
+        self.assertNotIn("conference_main_track", rem_src)
+        self.assertNotIn("register_lora_v3", rem_src)
+        ast.parse(rem_src)
 
         # Verify complete verbatim Apache-2.0 LICENSE includes patent-litigation termination clause
         lic_src = (REPO_ROOT / "LICENSE").read_text()
