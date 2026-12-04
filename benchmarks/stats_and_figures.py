@@ -198,7 +198,7 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
     draw_horizon_panel(
         24, 72, 396, 308,
         "A. Official BABILong qa1 (Entity Overwrite)",
-        "64K: FK 4/20, RMT 4/25; 128K: RMT 2/25",
+        "63.8K: FK4/20 Stk3/15 RMT4/25; 127.6K RMT2/25",
         hz_pub_lbl, babi_series, reg_end_note="56.0% (28/50)", reg_end_yoff=19.0,
     )
 
@@ -228,7 +228,7 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
     draw_horizon_panel(
         442, 72, 396, 308,
         "B. Custom RULER-Style VT (2–4 Vars, 1–3 Hops)",
-        "64K: FK 5/20, RMT 5/25; 105/128K RMT 3/25, 2/25",
+        "52.4K: FK5/20 Stk4/15 RMT5/25; 105/128K 3/25,2/25",
         hz_vt_lbl, ruler_series, reg_end_note="20.0% (10/50)",
     )
 
@@ -251,7 +251,7 @@ def generate_fig1_horizon_wall(conf: Dict[str, Any], sdk: Dict[str, Any], v4: Di
     draw_horizon_panel(
         860, 72, 396, 308,
         "C. Issue-State Tracking (SWE-bench Prose)",
-        "*2K–32K sel.; FK caps: 28/40, 6/10, 2/3",
+        "*2K–32K sel.; FK 28/40,6/10,2/3; /cmp 32K 7/8",
         hz_pr_lbl, prose_series, y_label="Exact Both (%)", y_max=80.0,
         reg_end_note="30.0% (6/20)",
         extra_note=("Full-KV 128K: 0/2 (2/3 cap)", PAL["fullkv"]),
